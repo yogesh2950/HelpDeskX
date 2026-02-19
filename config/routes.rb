@@ -7,4 +7,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  get '/users', to: "users#index"
+  patch '/users:id', to: "users#update"
 end
