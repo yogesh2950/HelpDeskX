@@ -7,4 +7,13 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  # Creating user
+  post "/users", to: "users#create"
+
+  # Showing specific user
+  get "/users/specific", to: "users#show"
+
+  # Inactive user
+  delete "/users", to: "users#destroy"
 end
