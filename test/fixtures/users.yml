@@ -1,5 +1,15 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
+user: 
+   id: 1
+   name: "sagar"
+   password_digest: "Sagar@123"
+   mobile_no: "8979879876"
+   city: "mumbai"
+   email: "sagar@gmail.com"
+   is_active: false
+   role: "user"
+   
 one:
   id: 1
   name: "Yogesh"
