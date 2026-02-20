@@ -1,24 +1,5 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-# one:
-#   name: MyString
-#   password_digest: MyString
-#   mobile_no: MyString
-#   city: MyString
-#   email: MyString
-#   is_active: false
-#   role: MyString
-
-# two:
-#   name: MyString
-#   password_digest: MyString
-#   mobile_no: MyString
-#   city: MyString
-#   email: MyString
-#   is_active: false
-#   role: MyString
-
-
 user: 
    id: 1
    name: "sagar"
@@ -28,3 +9,23 @@ user:
    email: "sagar@gmail.com"
    is_active: false
    role: "user"
+   
+one:
+  id: 1
+  name: "Yogesh"
+  password_digest: "Yogesh123"
+  mobile_no: "9876543210"
+  city: "Pune"
+  email: "yogesh@gmail.com"
+  is_active: true
+  role: "user"
+
+two:
+  id: 2
+  name: "Sagar"
+  password_digest: "Sagar123"
+  mobile_no: "9876543217"
+  city: "Mumbai"
+  email: "sagar@gmail.com"
+  is_active: true
+  role: "user"

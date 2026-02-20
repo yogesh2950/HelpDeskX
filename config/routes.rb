@@ -10,4 +10,13 @@ Rails.application.routes.draw do
 
   get '/users', to: "users#index"
   patch '/users:id', to: "users#update"
+  
+  # Creating user
+  post "/users", to: "users#create"
+
+  # Showing specific user
+  get "/users/specific", to: "users#show"
+
+  # Inactive user
+  delete "/users", to: "users#destroy"
 end
