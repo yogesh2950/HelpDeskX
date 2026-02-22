@@ -39,6 +39,10 @@ class UsersController < ApplicationController
         end
     end
 
+    def login
+        pp "login here"
+    end
+
     private
 
     def user_params
