@@ -33,7 +33,8 @@ class UsersTest < ActionDispatch::IntegrationTest
     params: {
       "name": "Yogesh",
       "email": "yogesh2@gmail.com",
-      "password_digest": "12345678",
+      "password": "12345678",
+      "password_confirmation": "12345678",
       "mobile_no": "9876543210",
       "city": "Pune"
     },
@@ -53,7 +54,8 @@ class UsersTest < ActionDispatch::IntegrationTest
     params: {
       "name": "Yogesh",
       # "email": "yogesh2@gmail.com",
-      "password_digest": "12345678",
+      "password": "12345678",
+      "password_confirmation": "12345678",
       "mobile_no": "9876543210",
       "city": "Pune"
     },
