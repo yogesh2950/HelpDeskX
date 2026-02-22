@@ -18,17 +18,14 @@ class UsersController < ApplicationController
         if @user.update(is_active: false)
             render json: { message: "User deactivated successfully." }, status: :ok
         else
-          render json: { message: "User is already inactive." }, status: :unprocessable_entity
+            render json: { message: "User is already inactive." }, status: :unprocessable_entity
         end
     end
 
     private
 
     def user_params
-        # These parameters will require after JWT_Auth
-        # params.permit(:name, :email, :password, :password_confirmation, :mobile_no, :city)
-        # temporary use these
-        params.permit(:name, :email, :mobile_no, :password_digest, :city)
+        params.permit(:name, :email, :password, :password_confirmation, :mobile_no, :city)
     end
 
     def set_user
