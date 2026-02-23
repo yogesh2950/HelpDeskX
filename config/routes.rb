@@ -9,7 +9,8 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   get '/users', to: "users#index"
-  patch '/users:id', to: "users#update"
+  patch '/users/:id', to: "users#update"
+  post "/login", to: "users#login"
   
   # Creating user
   post "/users", to: "users#create"

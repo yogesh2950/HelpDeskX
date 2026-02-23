@@ -1,15 +1,19 @@
 class User < ApplicationRecord
     has_secure_password
+    before_save :downcase_email
     
     enum :role, {
         user: "user",
         agent: "agent",
         admin: "admin"
-    }
+    }, default: "user"
 
     validates :name, presence: true, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }
     validates :mobile_no, presence: true, length: { is: 10 }
     validates :email, presence: true, uniqueness: true, format: { with: /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2,})\z/i }
     validates :password_digest, presence: true, length: { minimum: 8 }
     
+    def downcase_email
+      self.email = email.downcase 
+    end
 end

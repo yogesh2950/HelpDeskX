@@ -5,6 +5,20 @@ require "rails/test_help"
 module ActiveSupport
   class TestCase
 
+    def user_login
+      post "/login",
+      params: {
+        email: "sagar@gmail.com",
+        password: "Sagar@05"
+      }
+    end
+
+    def user_token
+      user_login
+      token = JSON.parse(response.body)[token]
+      pp token
+    end
+
     
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)

@@ -23,7 +23,7 @@ one:
 two:
   id: 2
   name: "Sagar"
-  password_digest: "$2a$12$oEIBrUtXrPgVF/XU688qeOo7bMV/876.axpRNDqEOPcSKGn47Xx7m"
+  password_digest: "$2a$12$33ndjBgqoCEst1FadbjSTevJ7lNT3153OBVJLteNZ9EI7nDtMvEAK"
   mobile_no: "9876543217"
   city: "Mumbai"
   email: "sagar@gmail.com"
