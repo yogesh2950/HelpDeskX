@@ -110,4 +110,15 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_equal "User not found", res["message"]
     assert_response :unprocessable_entity
   end
+
+  test "user login here" do
+    post "/login",
+    params: {
+      email: "sagar@gmail.com",
+      password: "Sagar@05"
+    },
+    headers: { Authorization: "Bearer #{my_token}"}
+    pp JSON.parse(response.body) 
+    assert_response :successful
+  end
 end
