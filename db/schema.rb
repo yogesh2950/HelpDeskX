@@ -10,13 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_22_184735) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_23_061047) do
   create_table "users", force: :cascade do |t|
     t.string "city"
     t.datetime "created_at", null: false
     t.string "email"
     t.boolean "is_active", default: true
-    t.boolean "is_deleted", default: false
     t.string "mobile_no"
     t.string "name"
     t.string "password_digest"

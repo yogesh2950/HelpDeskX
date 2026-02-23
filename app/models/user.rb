@@ -17,4 +17,17 @@ class User < ApplicationRecord
     def downcase_email
       self.email = email.downcase 
     end
+
+    # Checking present roles
+    def is_admin?
+        self.role == "admin"
+    end
+
+    def is_agent?
+        self.role == "agent"
+    end
+
+    def is_user?
+        self.role == "user"
+    end
 end

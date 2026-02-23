@@ -1,6 +1,7 @@
 class UsersController < ApplicationController
     before_action :set_user, only: [:show, :destroy, :update]
-    skip_before_action :authorize_request, only: [:create, :login]
+    before_action :check_valid_user, only: [:update, :show]
+    skip_before_action :authorize_request, only: [:create, :login] 
 
     def index
       user = User.all
@@ -31,10 +32,36 @@ class UsersController < ApplicationController
     end
 
     def destroy
+        if @user.is_admin?
+            render json: { message: "Cannot deactivate admin account" }, status: :unprocessable_entity
+            return
+        end
         if @user.update(is_active: false)
             render json: { message: "User deactivated successfully." }, status: :ok
         else
             render json: { message: "User is already inactive." }, status: :unprocessable_entity
+        end
+    end
+
+    def activate_user
+        unless @current_user.is_admin?
+            render json: { message: "You are not authorized." }, status: :forbidden
+            return
+        end
+        @user = User.find_by(id: active_user_params[:id])
+        pp @user
+        unless @user.present?
+            render json: { message: "User not found" }, status: :unprocessable_entity
+            return
+        end
+        unless @user.is_active == false
+            render json: { message: "Your account is already active!"}, status: :forbidden
+            return
+        end
+        if @user.update(is_active: true)
+            render json: { message: "User activated successfully.", user: @user }, status: :ok
+        else
+            render json: @user.errros.full_messages, status: :unprocessable_entity
         end
     end
 
@@ -56,7 +83,7 @@ class UsersController < ApplicationController
     private
 
     def user_params
-    params.permit(:name, :email, :password, :password_confirmation, :mobile_no, :city)
+        params.permit(:name, :email, :password, :password_confirmation, :mobile_no, :city)
     end
     
     def updated_user_params
@@ -64,6 +91,7 @@ class UsersController < ApplicationController
     end
     
     def set_user
+        pp "------------"
         @user = User.find_by(id: params[:id])
         unless @user.present?
             render json: { message: "User not found" }, status: :unprocessable_entity
@@ -73,5 +101,16 @@ class UsersController < ApplicationController
             render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbidden
             return
         end
+    end
+
+    def check_valid_user
+        unless @current_user.id == @user.id
+            render json: { message: "You are not authorized user." }, status: :forbidden
+            return
+        end
+    end
+
+    def active_user_params
+        params.permit(:id)
     end
 end

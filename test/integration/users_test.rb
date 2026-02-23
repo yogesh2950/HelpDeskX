@@ -73,7 +73,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     headers: {}
 
     res = JSON.parse(response.body)
-    # pp res
+    pp res
     assert_equal 1, res["id"]
     assert_response :ok
   end
@@ -109,6 +109,21 @@ class UsersTest < ActionDispatch::IntegrationTest
     # pp res
     assert_equal "User not found", res["message"]
     assert_response :unprocessable_entity
+  end
+
+  test "should reactivate specific user by id" do
+    delete "/users", 
+    params: { "id": 1},
+    headers: {}
+
+    patch "/users/active",
+    params: { "id": 1 },
+    headers: {}
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal "User deactivated successfully.", res["message"]
+    assert_response :ok
   end
 
   test "user login here" do
