@@ -69,19 +69,19 @@ class UsersTest < ActionDispatch::IntegrationTest
 
   test "should view specific user by id" do
     get "/users/specific", 
-    params: { "id": 1},
-    headers: {}
+    params: { "id": 3},
+    headers: { Authorization: "Bearer #{user_token}"}
 
     res = JSON.parse(response.body)
-    pp res
-    assert_equal 1, res["id"]
+    # pp res
+    assert_equal 3, res["id"]
     assert_response :ok
   end
 
   test "should not view specific user if invalid_id" do
     get "/users/specific", 
-    params: { "id": 3},
-    headers: {}
+    params: { "id": 5},
+    headers: { Authorization: "Bearer #{user_token}"}
 
     res = JSON.parse(response.body)
     # pp res
@@ -90,9 +90,9 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should delete specific user by id" do
-    delete "/users", 
-    params: { "id": 1},
-    headers: {}
+    delete "/users/3", 
+    params: { },
+    headers: { Authorization: "Bearer #{user_token}" }
 
     res = JSON.parse(response.body)
     # pp res
@@ -101,9 +101,9 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not delete specific user by invalid id" do
-    delete "/users", 
-    params: { "id": 3},
-    headers: {}
+    delete "/users/5", 
+    params: { },
+    headers: { Authorization: "Bearer #{user_token}"}
 
     res = JSON.parse(response.body)
     # pp res
@@ -112,27 +112,28 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should reactivate specific user by id" do
-    delete "/users", 
-    params: { "id": 1},
-    headers: {}
+    delete "/users/3", 
+    params: { },
+    headers: { Authorization: "Bearer #{user_token}" }
+    # pp JSON.parse(response.body) #user deactivated successfully
 
     patch "/users/active",
-    params: { "id": 1 },
-    headers: {}
+    params: { "id": 3 },
+    headers: { Authorization: "Bearer #{admin_token}"}
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal "User deactivated successfully.", res["message"]
+    assert_equal "User activated successfully.", res["message"]
     assert_response :ok
   end
 
-  test "user login here" do
+  test "user should login here" do
     post "/login",
     params: {
-      email: "sagar@gmail.com",
+      email: "sagar1@gmail.com",
       password: "Sagar@05"
     },
-    headers: { Authorization: "Bearer #{my_token}"}
+    headers: { Authorization: "Bearer #{user_token}"}
     pp JSON.parse(response.body) 
     assert_response :successful
   end

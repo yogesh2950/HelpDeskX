@@ -1,38 +1,26 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-<<<<<<< feat/users-model
 user:
   id: 3
-  name: "sagar"
-  password_digest: "Sagar@123"
+  name: "sahil"
+  password_digest: "$2a$12$fCrCsNB6sYWuWAzKVLftLOI68/YHTfONd74APWF5oMeMrG0oX2zDK"
   mobile_no: "8979879876"
   city: "mumbai"
-  email: "sagar@gmail.com"
-  is_active: false
+  email: "sahil@gmail.com"
+  is_active: true
   role: "user"
+  #Pass: Sahil@05
 
-=======
-user: 
-   id: 3
-   name: "sahil"
-   password_digest: "$2a$12$fCrCsNB6sYWuWAzKVLftLOI68/YHTfONd74APWF5oMeMrG0oX2zDK"
-   mobile_no: "8979879876"
-   city: "mumbai"
-   email: "sahil@gmail.com"
-   is_active: false
-   role: "user"
-   #Pass: Sahil@05
-   
->>>>>>> main
 one:
   id: 1
   name: "Yogesh"
-  password_digest: "$2a$12$zRM8yZU90ZEW16GwBMn3IuxbjAVLeaEhFA9G1sbKcPC.c36ATjihC"
+  password_digest: "$2a$12$a06.Ak3WzgIGrfhnvPqVveGbXUPn6QZdRXOSZULVzgIqcYwWbr06m"
   mobile_no: "9876543210"
   city: "Pune"
   email: "yogesh@gmail.com"
   is_active: true
   role: "user"
+  # pass: 12345678
 
 two:
   id: 2
@@ -42,17 +30,17 @@ two:
   city: "Mumbai"
   email: "sagar1@gmail.com"
   is_active: true
-  role: "admin"
-   #pass:Sagar@05
+  role:
+    "admin"
+    #pass:Sagar@05
 
-three: 
-   id: 4
-   name: "Suraj"
+three:
+  id: 4
+  name: "Suraj"
   #  pass:Suraj@05
-   password_digest: "$2a$12$zJc7PEXbUn3Lxy/uAtNKsuUh01huqTrc//cyoOHKYV6.TAH51eXhe" 
-   mobile_no: "8979879876"
-   city: "mumbai"
-   email: "suraj@gmail.com"
-   is_active: false
-   role: "agent"
-   
+  password_digest: "$2a$12$zJc7PEXbUn3Lxy/uAtNKsuUh01huqTrc//cyoOHKYV6.TAH51eXhe"
+  mobile_no: "8979879876"
+  city: "mumbai"
+  email: "suraj@gmail.com"
+  is_active: true
+  role: "agent"
