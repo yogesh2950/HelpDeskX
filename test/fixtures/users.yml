@@ -1,14 +1,15 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 user: 
-   id: 1
-   name: "sagar"
-   password_digest: "Sagar@123"
+   id: 3
+   name: "sahil"
+   password_digest: "$2a$12$fCrCsNB6sYWuWAzKVLftLOI68/YHTfONd74APWF5oMeMrG0oX2zDK"
    mobile_no: "8979879876"
    city: "mumbai"
-   email: "sagar@gmail.com"
+   email: "sahil@gmail.com"
    is_active: false
    role: "user"
+   #Pass: Sahil@05
    
 one:
   id: 1
@@ -23,9 +24,22 @@ one:
 two:
   id: 2
   name: "Sagar"
-  password_digest: "$2a$12$33ndjBgqoCEst1FadbjSTevJ7lNT3153OBVJLteNZ9EI7nDtMvEAK"
+  password_digest: "$2a$12$zkIyoRMvK1k6lG/uM7bxY.lus4SiFibNp77fOowUHzuJaTtqwL2qy"
   mobile_no: "9876543217"
   city: "Mumbai"
   email: "sagar@gmail.com"
   is_active: true
-  role: "user"
+  role: "admin"
+   #pass:Sagar@05
+
+three: 
+   id: 4
+   name: "Suraj"
+  #  pass:Suraj@05
+   password_digest: "$2a$12$zJc7PEXbUn3Lxy/uAtNKsuUh01huqTrc//cyoOHKYV6.TAH51eXhe" 
+   mobile_no: "8979879876"
+   city: "mumbai"
+   email: "suraj@gmail.com"
+   is_active: false
+   role: "agent"
+   

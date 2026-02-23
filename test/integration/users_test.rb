@@ -111,14 +111,38 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
-  test "user login here" do
-    post "/login",
-    params: {
-      email: "sagar@gmail.com",
-      password: "Sagar@05"
-    },
-    headers: { Authorization: "Bearer #{my_token}"}
-    pp JSON.parse(response.body) 
-    assert_response :successful
-  end
+
+   test " admin login here" do
+    post '/login',
+      params: {
+          email:"sagar@gmail.com",
+           password:"Sagar@05"
+             },
+       headers: { Authorization: "Bearer #{admin_token}"}
+    pp JSON.parse(response.body)
+    assert_response :success
+    end
+
+    test "user login here" do 
+      post'/login',
+      params:{
+        email:"sahil@gmail.com",
+        password:"Sahil@05"
+      },
+      headers: {Authorization: "Bearer#{user_token}"}
+      pp JSON.parse(response.body)
+      assert_response :success
+    end
+
+     test "agent login here" do 
+      post'/login',
+      params:{
+        email:"suraj@gmail.com",
+        password:"Suraj@05"
+      },
+      headers: {Authorization: "Bearer#{agent_token}"}
+      pp JSON.parse(response.body)
+      assert_response :success
+    end
+
 end
