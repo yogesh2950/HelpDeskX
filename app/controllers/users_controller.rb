@@ -30,6 +30,20 @@ class UsersController < ApplicationController
        end 
     end
 
+    def assign_role
+        if @current_user.admin?
+            user = User.find_by(id: params[:id])
+            
+            if user.update(set_agent_params)
+                render json: {message: "Role assigned sucessfully"}
+            else
+                render json: {error:"user not found"}, status: :not_found
+            end
+        else
+            render json: {error: "Admin access only !"}, status: :unauthorized
+        end
+    end
+
     def destroy
         if @user.update(is_active: false)
             render json: { message: "User deactivated successfully." }, status: :ok
@@ -40,17 +54,16 @@ class UsersController < ApplicationController
 
     def login
     # user = User.find_by(email: user_params[:email].downcase)
-     user = User.find_by(email: user_params[:email].downcase)
-     
-    if user&.authenticate(params[:password])
-   
-     if user.is_active || !user.is_deleted
-      token = JsonWebToken.encode(user_id: user.id)
-
-      render json: { message: "Login successful", token: token }
+     @user = User.find_by(email: user_params[:email].downcase)
+     if @user.present?
+      if @user&.authenticate(params[:password])
+       token = JsonWebToken.encode(user_id: @user.id)
+      render json: { message: "Login successful", token: token }, status: :created
      else
       render json: { message: "Invalid email or password"}, status: :unauthorized
      end
+    else
+        render json: {error: "user not found"}, status: :not_found
    end
   end
     private
@@ -61,6 +74,10 @@ class UsersController < ApplicationController
     
     def updated_user_params
       params.permit(:name, :email, :password_digest, :mobile_no, :city, :role, :is_active)
+    end
+
+    def set_agent_params
+        params.permit(:role)
     end
     
     def set_user
