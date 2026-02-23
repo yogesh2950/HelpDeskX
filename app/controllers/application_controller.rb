@@ -17,6 +17,7 @@ class ApplicationController < ActionController::API
      render json: { message: "Invalid token" }, status: :unauthorized
     else
     @current_user = User.find(decoded[:user_id])
+    pp @current_user
    end
  end
 
