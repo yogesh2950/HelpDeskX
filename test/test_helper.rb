@@ -8,14 +8,42 @@ module ActiveSupport
     def user_login
       post "/login",
       params: {
-        email: "sagar@gmail.com",
-        password: "Sagar@05"
+        email: "sahil@gmail.com",
+        password: "Sahil@05"
       }
     end
 
     def user_token
       user_login
-      token = JSON.parse(response.body)[token]
+      token = JSON.decode(response.body)[token]
+      pp token
+    end
+
+    def admin_login
+      post "/login",
+      params: {
+        email: "sagar@gmail.com",
+        password: "Sagar@05"
+      }
+    end
+
+    def admin_token
+      admin_login
+      token = JSON.decode(response.body)[token]
+      pp token
+    end
+
+    def agent_login
+      post "/login",
+      params: {
+        email: "suraj@gmail.com",
+        password: "Suraj@05"
+      }
+    end
+
+    def agent_token
+      agent_login
+      token = JSON.decode(response.body)[token]
       pp token
     end
 

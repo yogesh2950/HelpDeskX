@@ -23,5 +23,7 @@ Rails.application.routes.draw do
   get "/users/specific", to: "users#show"
 
   # Inactive user
-  delete "/users", to: "users#destroy"
+  delete "/users/:id", to: "users#destroy"
+
+  patch "/assign-role/:id", to:"users#assign_role"
 end
