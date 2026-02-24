@@ -17,7 +17,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_23_162508) do
     t.boolean "is_approval_required"
     t.boolean "is_assigned"
     t.integer "priority"
-    t.string "status", 
+    t.string "status"
     t.string "title"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
@@ -28,11 +28,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_23_162508) do
     t.string "city"
     t.datetime "created_at", null: false
     t.string "email"
-    t.boolean "is_active", default: true
+    t.boolean "is_active"
     t.string "mobile_no"
     t.string "name"
     t.string "password_digest"
-    t.string "role", default: "user"
+    t.string "role"
     t.datetime "updated_at", null: false
   end
 

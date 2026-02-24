@@ -10,7 +10,7 @@ class TicketsController < ApplicationController
         if @ticket.save
             render json: {message: "ticket created", ticket: @ticket}, status: :created
         else
-            render json:{error: "ticket is not created"}, status: :unprocessable_entity
+            render json:{error: @ticket.errors.full_messages}, status: :unprocessable_entity
         end
     end
 
@@ -19,7 +19,7 @@ class TicketsController < ApplicationController
             if @ticket.destroy
                 render json: {message: "Ticket deleted successfully"}
             else
-                render json: {error: @ticket.errors.full_messages}, status: :not_found
+                render json: {error:"tiicket not found"}, status: :not_found
             end
         else
             render json: {error: "Admin access only !"}, status: :forbidden

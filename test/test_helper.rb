@@ -46,7 +46,12 @@ module ActiveSupport
       token = JSON.decode(response.body)[token]
       pp token
     end
+    
 
+    def set_json_response
+      res = JSON.decode(response.body)
+      pp res 
+    end
     
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
