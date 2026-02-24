@@ -7,6 +7,7 @@ class TicketsController < ApplicationController
 
     def create
         @ticket = @current_user.tickets.new(ticket_params)
+        @ticket.created_by = @current_user.id
         if @ticket.save
             render json: {message: "ticket created", ticket: @ticket}, status: :created
         else
@@ -27,7 +28,85 @@ class TicketsController < ApplicationController
 
     end
 
+    def index
+        if @current_user.is_admin?
+            @tickets = Ticket.all
+        elsif @current_user.is_agent?
+            @tickets = Ticket.where(assigned_to: @current_user.id)
+        else
+            @tickets = Ticket.where(created_by: @current_user.id)
+        end
+        render json: {ticket_count: @tickets.count, ticket:@tickets}, status: :ok
+    end
 
+    def update
+        # Only admins and agents can update status; user only updates fields except status of the ticket
+        if @current_user.is_admin?
+            @ticket = Ticket.find_by(id: params[:id])
+            permitted_params = params.permit(:status)
+        elsif @current_user.is_agent?
+            @ticket = Ticket.find_by(id: params[:id], assigned_to: @current_user.id)
+            permitted_params = params.permit(:status)
+        else
+            @ticket = Ticket.find_by(id: params[:id], created_by: @current_user.id)
+            permitted_params = params.permit(:title, :description, :priority)
+        end
+
+        unless @ticket.present?
+            render json: { status: false, message: "Ticket Not Found" }, status: :unprocessable_entity
+            return
+        end
+      
+        if @current_user.is_user? && @ticket.is_assigned == true
+            render json: { message: "Ticket is Assigned to Agent, You cannot update it!" }, status: :unprocessable_entity
+            return
+        end
+          
+        if permitted_params[:status].present?
+            unless next_status_allowed?(@ticket, permitted_params[:status])
+              render json: { message: "Invalid status transition!" }, status: :unprocessable_entity
+              return
+            end
+        end
+      
+        if @ticket.update( permitted_params )
+            render json: @ticket, status: :ok
+        else
+            render json: { message: @ticket.errors.full_messages }, status: :unprocessable_entity
+        end
+    end
+
+    def assign_agent
+        # Admins can assign ticket to agents
+        @current_user
+        unless @current_user.is_admin?
+            render json: { message: "You are not authorized!" }, status: :unprocessable_entity
+            return
+        end
+        
+        @ticket = Ticket.find_by(id: assign_agent_params[:ticket_id])
+        pp @ticket
+        unless @ticket.present?
+            render json: { message: "Ticket not found!" }, status: :unprocessable_entity
+            return
+        end
+
+        @agent = User.find_by(id: assign_agent_params[:agent_id])
+        unless @agent.present?
+            render json: { message: "Agent not found!"}, status: :not_found
+            return
+        end
+        unless @agent.is_agent?
+            render json: { message: "Only agents require!!" }, status: :unprocessable_entity
+            return
+        end
+
+        if @ticket.update(assigned_to: @agent.id, is_assigned: true)
+            render json: {message: "Ticket is assigned", ticket: @ticket}, status: :ok
+        else
+            render json: {message: @ticket.errors.full_messages}, status: :unprocessable_entity
+        end
+    end
 
     private
 
@@ -38,6 +117,10 @@ class TicketsController < ApplicationController
     end
 
     def ticket_params
-        params.permit(:title, :description, :status, :priority,)
+        params.permit(:title, :description, :priority, :is_approval_required)
+    end
+
+    def assign_agent_params
+        params.permit(:ticket_id, :agent_id)
     end
 end

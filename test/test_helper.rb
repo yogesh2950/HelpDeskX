@@ -15,8 +15,8 @@ module ActiveSupport
 
     def user_token
       user_login
-      token = JSON.decode(response.body)[token]
-      pp token
+      token = JSON.decode(response.body)["token"]
+      # pp token
     end
 
     def admin_login
@@ -29,8 +29,8 @@ module ActiveSupport
 
     def admin_token
       admin_login
-      token = JSON.decode(response.body)[token]
-      pp token
+      token = JSON.decode(response.body)["token"]
+      # pp token
     end
 
     def agent_login
@@ -43,8 +43,8 @@ module ActiveSupport
 
     def agent_token
       agent_login
-      token = JSON.decode(response.body)[token]
-      pp token
+      token = JSON.decode(response.body)["token"]
+      # pp token
     end
     
 
