@@ -31,7 +31,7 @@ Rails.application.routes.draw do
 
   post "/tickets", to: "tickets#create"
   get "/tickets/:id", to: "tickets#show"
-  delete "/tickets/:id", to: "ticket#destroy"
+  delete "/tickets/:id", to: "tickets#destroy"
 
   # get all tickets
   get "/tickets", to: "tickets#index"
