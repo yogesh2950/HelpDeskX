@@ -32,4 +32,14 @@ Rails.application.routes.draw do
   post "/tickets", to: "tickets#create"
   get "/tickets/:id", to: "tickets#show"
   delete "/tickets/:id", to: "ticket#destroy"
+
+  # get all tickets
+  get "/tickets", to: "tickets#index"
+
+  # Assign ticket to agent
+  patch "/tickets/assign-agent", to: "tickets#assign_agent"
+  
+  # Update ticket
+  patch "/tickets/:id", to: "tickets#update"
+  
 end

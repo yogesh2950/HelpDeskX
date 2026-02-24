@@ -3,10 +3,10 @@ class CreateTickets < ActiveRecord::Migration[8.1]
     create_table :tickets do |t|
       t.string :title
       t.string :description
-      t.string :status, default: open
+      t.string :status, default: "open"
       t.integer :priority
-      t.boolean :is_assigned
-      t.boolean :is_approval_required
+      t.boolean :is_assigned, default: false
+      t.boolean :is_approval_required, default: false
       t.references :user, null: false, foreign_key: true
 
       t.timestamps
