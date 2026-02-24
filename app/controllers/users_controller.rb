@@ -67,7 +67,6 @@ class UsersController < ApplicationController
             return
         end
         @user = User.find_by(id: active_user_params[:id])
-        pp @user
         unless @user.present?
             render json: { message: "User not found" }, status: :unprocessable_entity
             return
@@ -112,7 +111,6 @@ class UsersController < ApplicationController
     end
     
     def set_user
-        pp "------------"
         @user = User.find_by(id: params[:id])
         unless @user.present?
             render json: { message: "User not found" }, status: :unprocessable_entity
