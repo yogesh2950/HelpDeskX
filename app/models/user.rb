@@ -1,6 +1,7 @@
 class User < ApplicationRecord
     has_secure_password
     before_save :downcase_email
+     has_many :tickets
     
     enum :role, {
         user: "user",

@@ -10,7 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_23_061047) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_23_162508) do
+  create_table "tickets", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "description"
+    t.boolean "is_approval_required"
+    t.boolean "is_assigned"
+    t.integer "priority"
+    t.string "status", 
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_tickets_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "city"
     t.datetime "created_at", null: false
@@ -22,4 +35,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_23_061047) do
     t.string "role", default: "user"
     t.datetime "updated_at", null: false
   end
+
+  add_foreign_key "tickets", "users"
 end

@@ -25,5 +25,11 @@ Rails.application.routes.draw do
   # Inactive user
   delete "/users/:id", to: "users#destroy"
 
-  patch "/assign-role/:id", to:"users#assign_role"
+  patch "/assign-role/:id", to: "users#assign_role"
+
+
+
+  post "/tickets", to: "tickets#create"
+  get "/tickets/:id", to: "tickets#show"
+  delete "/tickets/:id", to: "ticket#destroy"
 end
