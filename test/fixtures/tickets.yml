@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyString
+  status: MyString
+  priority: 1
+  is_assigned: false
+  is_approval_required: false
+  user: one
+
+two:
+  title: MyString
+  description: MyString
+  status: MyString
+  priority: 1
+  is_assigned: false
+  is_approval_required: false
+  user: two

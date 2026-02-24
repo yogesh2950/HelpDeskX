@@ -4,8 +4,12 @@ class UsersController < ApplicationController
     skip_before_action :authorize_request, only: [:create, :login] 
 
     def index
+     if @current_user.admin?
       user = User.all
       render json: {user_count: user.count, user:user}
+     else
+        render json: @current_user
+     end
     end
    
     def create

@@ -22,7 +22,7 @@ module ActiveSupport
     def admin_login
       post "/login",
       params: {
-        email: "sagar@gmail.com",
+        email: "sagar1@gmail.com",
         password: "Sagar@05"
       }
     end

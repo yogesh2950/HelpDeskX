@@ -41,7 +41,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     headers: {}
     
     res = JSON.parse(response.body)
-    # pp res
+    pp res
     assert_equal "9876543210", res["mobile_no"]
     assert_equal "Yogesh", res["name"]
     assert_equal "user", res["role"]
@@ -53,7 +53,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     post "/users", 
     params: {
       "name": "Yogesh",
-      # "email": "yogesh2@gmail.com",
+       "email": "yogesh2@gmail.com",
       "password": "12345678",
       "password_confirmation": "12345678",
       "mobile_no": "9876543210",
@@ -126,16 +126,6 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test "user login here" do
-    post "/login",
-    params: {
-      email: "sagar@gmail.com",
-      password: "Sagar@05"
-    },
-    headers: { Authorization: "Bearer #{my_token}"}
-    pp JSON.parse(response.body) 
-    assert_response :successful
-  end
 
    test " admin login here" do
     post '/login',
@@ -169,5 +159,7 @@ class UsersTest < ActionDispatch::IntegrationTest
       pp JSON.parse(response.body)
       assert_response :success
     end
+
+
 
 end

@@ -1,17 +1,5 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-<<<<<<< feat/users-model
-user:
-  id: 3
-  name: "sagar"
-  password_digest: "Sagar@123"
-  mobile_no: "8979879876"
-  city: "mumbai"
-  email: "sagar@gmail.com"
-  is_active: false
-  role: "user"
-
-=======
 user: 
    id: 3
    name: "sahil"
@@ -19,11 +7,10 @@ user:
    mobile_no: "8979879876"
    city: "mumbai"
    email: "sahil@gmail.com"
-   is_active: false
+   is_active: true
    role: "user"
    #Pass: Sahil@05
    
->>>>>>> main
 one:
   id: 1
   name: "Yogesh"
@@ -53,6 +40,6 @@ three:
    mobile_no: "8979879876"
    city: "mumbai"
    email: "suraj@gmail.com"
-   is_active: false
+   is_active: true
    role: "agent"
    
