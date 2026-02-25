@@ -171,6 +171,17 @@ class UsersTest < ActionDispatch::IntegrationTest
       assert_response :success
     end
 
+    test "admin should assign role to user" do
+    patch "/assign-role/3",
+      params: { role: "agent" },
+      headers: { Authorization: "Bearer #{admin_token}" },
+      as: :json
+
+    res = JSON.parse(response.body)
+    assert_equal "Role assigned sucessfully", res["message"]
+    assert_response :ok
+  end
+
 
 
 end

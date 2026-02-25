@@ -1,6 +1,6 @@
 class TicketsController < ApplicationController
      before_action :set_ticket, only: [:show, :destroy]
-
+     
     def show
         render json: @ticket
     end
@@ -9,7 +9,7 @@ class TicketsController < ApplicationController
         @ticket = @current_user.tickets.new(ticket_params)
         @ticket.created_by = @current_user.id
         if @ticket.save
-            render json: {message: "ticket created", ticket: @ticket}, status: :created
+            render json: {message: "ticket created", ticket: @ticket.as_json(except:[:priority, :is_assigned, :is_approval_required, :assigned_to])}, status: :created
         else
             render json:{error: @ticket.errors.full_messages}, status: :unprocessable_entity
         end
@@ -107,6 +107,8 @@ class TicketsController < ApplicationController
             render json: {message: @ticket.errors.full_messages}, status: :unprocessable_entity
         end
     end
+
+   
 
     private
 
