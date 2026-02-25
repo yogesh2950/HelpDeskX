@@ -30,11 +30,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_24_053727) do
     t.string "city"
     t.datetime "created_at", null: false
     t.string "email"
-    t.boolean "is_active", default: true
+    t.boolean "is_active"
     t.string "mobile_no"
     t.string "name"
     t.string "password_digest"
-    t.string "role", default: "user"
+    t.string "role"
     t.datetime "updated_at", null: false
   end
 

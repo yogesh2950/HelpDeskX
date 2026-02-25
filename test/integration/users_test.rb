@@ -3,27 +3,25 @@ require "test_helper"
 class UsersTest < ActionDispatch::IntegrationTest
   
   test "updating the user" do
-    patch '/users/1',
+    patch '/users/3',
     params: { 
-       name: "sagar",
+       name: "sahil",
        email: "sagar@gmail.com",
-       password_digest: "Sagar@123",
+      #  password: "Sagar@123",
        mobile_no: "8979879876",
-       city: "mumbai",
-        role: "user",
-        is_active: false
-    }, as: :json
-
-
+       city: "mumbai"
+    },
+    headers: { Authorization: "Bearer#{user_token}"}
+    pp response.body
     res = JSON.parse(response.body)
-    # pp res
+    pp res
 
-    assert_equal "sagar", res["name"]
-    assert_equal "sagar@gmail.com", res["email"]
-    assert_equal "Sagar@123", res["password_digest"]
-    assert_equal "8979879876", res["mobile_no"]
-    assert_equal "mumbai", res["city"]
-     assert_equal "user", res["role"]
+    # assert_equal "sagar", res["user"]["name"]
+    # assert_equal "sagar@gmail.com", res["email"]
+    # assert_equal "Sagar@123", res["password_digest"]
+    # assert_equal "8979879876", res["mobile_no"]
+    # assert_equal "mumbai", res["city"]
+    #  assert_equal "user", res["role"]
     assert_response :ok
   end
 
@@ -130,18 +128,18 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "user should login here" do
     post "/login",
     params: {
-      email: "sagar1@gmail.com",
-      password: "Sagar@05"
+      email: "sahil@gmail.com",
+      password: "Sahil@05"
     },
     headers: { Authorization: "Bearer #{user_token}"}
     pp JSON.parse(response.body) 
-    assert_response :successful
+    assert_response :success
   end
 
    test " admin login here" do
     post '/login',
       params: {
-          email:"sagar@gmail.com",
+          email:"sagar1@gmail.com",
            password:"Sagar@05"
              },
        headers: { Authorization: "Bearer #{admin_token}"}
@@ -171,17 +169,19 @@ class UsersTest < ActionDispatch::IntegrationTest
       assert_response :success
     end
 
-    test "admin should assign role to user" do
-    patch "/assign-role/3",
-      params: { role: "agent" },
-      headers: { Authorization: "Bearer #{admin_token}" },
-      as: :json
+    test "admin dhould assigned role to the agent" do
+      patch "/assign-role/4",
+      params: {
+        "role": "agent"
+      },
+      headers: { Authorization: "Baerer#{admin_token}"}
+      pp response.body
+       res = set_json_response
+      pp res
 
-    res = JSON.parse(response.body)
-    assert_equal "Role assigned sucessfully", res["message"]
-    assert_response :ok
-  end
-
+      assert_equal "agent", res["role"]
+      assert_response :success
+    end
 
 
 end

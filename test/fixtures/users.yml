@@ -44,3 +44,14 @@ three:
   email: "suraj@gmail.com"
   is_active: true
   role: "agent"
+
+
+four: 
+  id: 5
+  name: "sagar"
+  email: "sagar5@gmail.com"
+  password_digest: "$2a$12$6ZfY2pos1TAt55vgYXbFLeczYE3bOO6.JZYb0LPTFrlnuC5yaF4l6"
+  mobile_no: "9000000000"
+  city: "pune"
+  is_active: true
+  role: "user"
