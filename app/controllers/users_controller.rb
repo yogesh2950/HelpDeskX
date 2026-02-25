@@ -31,7 +31,7 @@ class UsersController < ApplicationController
       if @user.update(updated_user_params)
        render json: {message: " User updated successfully", user: @user}, status: :ok
       else
-        render json: {errors: user.errors.full_messages}, status: :unprocessable_entity
+        render json: {errors: @user.errors.full_messages}, status: :unprocessable_entity
        end 
     end
 
@@ -103,7 +103,7 @@ class UsersController < ApplicationController
     end
     
     def updated_user_params
-      params.permit(:name, :email, :password_digest, :mobile_no, :city, :role, :is_active)
+      params.permit(:name, :email, :password, :password_confirmation, :mobile_no, :city)
     end
 
     def set_agent_params

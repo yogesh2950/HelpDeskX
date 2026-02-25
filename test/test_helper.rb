@@ -50,7 +50,7 @@ module ActiveSupport
 
     def set_json_response
       res = JSON.decode(response.body)
-      pp res 
+      # pp res 
     end
     
     # Run tests in parallel with specified workers
