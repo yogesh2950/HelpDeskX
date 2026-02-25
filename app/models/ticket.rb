@@ -23,8 +23,7 @@ class Ticket < ApplicationRecord
 
         validates :title, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "title cant statrt with the space and specia char"}, length: { maximum: 30}
   validates :description, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "desription cant start with space or special char"}, length: {maximum: 50}
-
-  
+  validates :priority, presence: true 
 
 
 end

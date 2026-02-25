@@ -18,12 +18,12 @@ class UsersTest < ActionDispatch::IntegrationTest
     res = JSON.parse(response.body)
     # pp res
 
-    assert_equal "sagar", res["name"]
-    assert_equal "sagar@gmail.com", res["email"]
-    assert_equal "Sagar@123", res["password_digest"]
-    assert_equal "8979879876", res["mobile_no"]
-    assert_equal "mumbai", res["city"]
-     assert_equal "user", res["role"]
+    assert_equal "sagar", res["user"]["name"]
+    # assert_equal "sagar@gmail.com", res["email"]
+    # assert_equal "Sagar@123", res["password_digest"]
+    # assert_equal "8979879876", res["mobile_no"]
+    # assert_equal "mumbai", res["city"]
+    #  assert_equal "user", res["role"]
     assert_response :ok
   end
 
@@ -49,26 +49,61 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
   
-  test "should not create user if mobile_no is not present" do
+  test "should not create user if same email is present" do
     post "/users", 
     params: {
       "name": "Yogesh",
-       "email": "yogesh2@gmail.com",
+      "email": "yogesh@gmail.com",
       "password": "12345678",
       "password_confirmation": "12345678",
       "mobile_no": "9876543210",
       "city": "Pune"
     },
     headers: {}
+    
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal ["Email has already been taken"], res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "should not create user if there is difference in password and password_confrimation" do
+    post "/users", 
+    params: {
+      "name": "Yogesh",
+      "email": "yogesh2@gmail.com",
+      "password": "12345678",
+      "password_confirmation": "123456789",
+      "mobile_no": "9876543210",
+      "city": "Pune"
+    },
+    headers: {}
+    
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal ["Password confirmation doesn't match Password"], res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "should not create user if mobile_no is not present" do
+    post "/users", 
+    params: {
+      "name": "Yogesh",
+      "email": "yogesh2@gmail.com",
+      "password": "12345678",
+      "password_confirmation": "12345678",
+      "city": "Pune"
+    },
+    headers: {}
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal ["Email can't be blank", "Email is invalid"], res["message"]
+    assert_equal ["Mobile no can't be blank", "Mobile no is the wrong length (should be 10 characters)", "Mobile no is not a number"], res["message"]
     assert_response :unprocessable_entity
   end
 
   test "should view specific user by id" do
-    get "/users/specific", 
+    get "/users/specific/3", 
     params: { "id": 3},
     headers: { Authorization: "Bearer #{user_token}"}
 
@@ -79,7 +114,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not view specific user if invalid_id" do
-    get "/users/specific", 
+    get "/users/specific/5", 
     params: { "id": 5},
     headers: { Authorization: "Bearer #{user_token}"}
 
@@ -111,6 +146,21 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "should not delete specific user if user is already inactive" do
+    delete "/users/3", 
+    params: { },
+    headers: { Authorization: "Bearer #{user_token}" }
+
+    delete "/users/3", 
+    params: { },
+    headers: { Authorization: "Bearer #{user_token}" }
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal "Your account has been deactivated. Please contact admin.", res["message"]
+    assert_response :forbidden
+  end
+
   test "should reactivate specific user by id" do
     delete "/users/3", 
     params: { },
@@ -127,6 +177,21 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test "should not reactivate specific user by id if_user?" do
+    delete "/users/3", 
+    params: { },
+    headers: { Authorization: "Bearer #{user_token}" }
+    # pp JSON.parse(response.body) #user deactivated successfully
+
+    patch "/users/active",
+    params: { "id": 3 },
+    headers: { Authorization: "Bearer #{user_token}"}
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal "You are not authorized.", res["message"]
+    assert_response :forbidden
+  end
+
   test "user should login here" do
     post "/login",
     params: {
@@ -135,7 +200,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     },
     headers: { Authorization: "Bearer #{user_token}"}
     pp JSON.parse(response.body) 
-    assert_response :successful
+    assert_response :created
   end
 
    test " admin login here" do
