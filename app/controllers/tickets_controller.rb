@@ -36,6 +36,9 @@ class TicketsController < ApplicationController
         else
             @tickets = Ticket.where(created_by: @current_user.id)
         end
+        # Sort by status
+        @tickets = @tickets.by_status(show_params) if show_params[:status].present?
+
         render json: {ticket_count: @tickets.count, ticket:@tickets}, status: :ok
     end
 
@@ -117,5 +120,9 @@ class TicketsController < ApplicationController
 
     def assign_agent_params
         params.permit(:ticket_id, :agent_id)
+    end
+
+    def show_params
+        params.permit(:status)
     end
 end

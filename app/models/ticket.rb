@@ -25,5 +25,6 @@ class Ticket < ApplicationRecord
   validates :description, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "desription cant start with space or special char"}, length: {maximum: 50}
   validates :priority, presence: true 
 
-
+  # scope :name, ->{where (:attribute => value)}
+  scope :by_status, ->(params){ where(status: params[:status]) }
 end
