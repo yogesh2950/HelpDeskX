@@ -11,18 +11,60 @@ class TicketsTest < ActionDispatch::IntegrationTest
     params: {
       title: "screen",
       description: "screen is not working",
-      status: "open"
+      status: "open",
+      priority: "high"
 
     },
 
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
      pp res
-    assert_equal "screen", res["title"]
-    assert_equal "screen is not working", res["description"]
-    assert_equal "open", res["status"]
+    assert_equal "screen", res["ticket"]["title"]
+    assert_equal "screen is not working", res["ticket"]["description"]
+    assert_equal "open", res["ticket"]["status"]
     assert_response :created
   end
+
+   test "should not start title and descriptin with space "  do
+    post '/tickets', 
+    params: {
+      title: " screen",
+      description: " screen is not working",
+      status: "open",
+      priority: "high"
+
+    },
+
+    headers: { Authorization: "Bearer #{user_token}"}
+    res = set_json_response
+     pp res
+    assert_equal "screen", res["ticket"]["title"]
+    assert_equal "screen is not working", res["ticket"]["description"]
+    assert_equal "open", res["ticket"]["status"]
+    assert_response :created
+  end
+
+  test "should not start title & descriptin with  special characters"  do
+    post '/tickets', 
+    params: {
+      title: "@screen",
+      description: "@screen is not working",
+      status: "open",
+      priority: "high"
+
+    },
+
+    headers: { Authorization: "Bearer #{user_token}"}
+    res = set_json_response
+     pp res
+    assert_equal "screen", res["ticket"]["title"]
+    assert_equal "screen is not working", res["ticket"]["description"]
+    assert_equal "open", res["ticket"]["status"]
+    assert_response :created
+  end
+
+
+
 
   test "should get all tickets created if admin logged in" do
     get "/tickets", 
@@ -159,4 +201,41 @@ class TicketsTest < ActionDispatch::IntegrationTest
     assert_equal "open", res["status"]
     assert_response :ok
   end
+
+  test "user should get the ticket by user_id" do
+    get "/tickets/1",
+    headers: { Authorization: "Bearer #{user_token}"}
+    res =set_json_response
+    pp res
+    assert_response :success
+  end
+
+  test "user should  not get the ticket by user_id" do
+    get "/tickets/5",
+    headers: { Authorization: "Bearer #{user_token}"}
+    res =set_json_response
+    pp res
+    assert_equal "Ticket not found", res["message"]
+     assert_response :unprocessable_entity
+  end
+  
+  test "admin should delete the ticket" do
+    delete "/tickets/1",
+    headers: { Authorization: "Bearer #{admin_token}"}
+    res =set_json_response
+    pp res
+    assert_response :success
+  end
+
+    test "user should  not delete the ticket by user_id" do
+     delete "/tickets/5",
+     headers: { Authorization: "Bearer #{user_token}"}
+     res =set_json_response
+     pp res
+     assert_equal "Ticket not found", res["message"]
+     assert_response :unprocessable_entity
+    end
+
+  
+   
 end

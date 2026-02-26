@@ -32,6 +32,7 @@ Rails.application.routes.draw do
   post "/tickets", to: "tickets#create"
   get "/tickets/:id", to: "tickets#show"
   delete "/tickets/:id", to: "tickets#destroy"
+  get "/unassigned", to: "tickets#unassigned"
 
   # get all tickets
   get "/tickets", to: "tickets#index"
