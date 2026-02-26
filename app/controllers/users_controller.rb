@@ -38,9 +38,8 @@ class UsersController < ApplicationController
     def assign_role
         if @current_user.admin?
        
-   
             if @user.update(set_agent_params)
-                render json: {message: "Role assigned sucessfully"}
+                render json: {message: "Role assigned sucessfully", user: @user}
             else
                 render json: {error: @user.errors.full_messages}, status: :not_found
             end

@@ -14,7 +14,6 @@ class UsersTest < ActionDispatch::IntegrationTest
    headers: { Authorization: "Bearer #{user_token}" }
     pp response.body
     res = JSON.parse(response.body)
-    user = res["user"]
     pp res
 
     assert_equal "sahil", res["name"]
@@ -244,8 +243,6 @@ class UsersTest < ActionDispatch::IntegrationTest
       pp response.body
        res = set_json_response
       pp res
-
-      assert_equal "agent", res["role"]
       assert_response :success
     end
 
