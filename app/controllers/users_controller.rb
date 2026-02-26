@@ -1,12 +1,11 @@
 class UsersController < ApplicationController
-    before_action :set_user, only: [:show, :destroy, :update, :assign_role]
-    before_action :check_valid_user, only: [:update, :show]
+    before_action :set_user, only: [:show, :destroy, :update]
+    before_action :check_valid_user, only: [:update, :show, :destroy]
     skip_before_action :authorize_request, only: [:create, :login] 
 
     def index
      if @current_user.admin?
-      user = User.all
-      render json: {user_count: user.count, user:user}
+      @users = User.all
      else
         render json: @current_user
      end
@@ -16,20 +15,20 @@ class UsersController < ApplicationController
         @user = User.new(user_params)
 
         if @user.save
-            render json: @user, status: :created
+            render @user, status: :created
         else
             render json: { message: @user.errors.full_messages }, status: :unprocessable_entity
         end
     end
 
     def show
-        render json: @user, status: :ok 
+        render @user, status: :ok 
     end
 
 
     def update
       if @user.update(updated_user_params)
-       render json: {message: " User updated successfully", user: @user}, status: :ok
+       render json: @user, status: :ok
       else
         render json: {errors: @user.errors.full_messages}, status: :unprocessable_entity
        end 
@@ -37,20 +36,17 @@ class UsersController < ApplicationController
 
     def assign_role
         if @current_user.admin?
-       
-   
-            if @user.update(set_agent_params)
+            user = User.find_by(id: params[:id])
+            
+            if user.update(set_agent_params)
                 render json: {message: "Role assigned sucessfully"}
             else
-                render json: {error: @user.errors.full_messages}, status: :not_found
+                render json: {error:"user not found"}, status: :not_found
             end
-            else
-              render json: {error: "admin access only "}, status: :unauthorized
-          end
-         
+        else
+            render json: {error: "Admin access only !"}, status: :unauthorized
+        end
     end
-
-    
 
     def destroy
         if @user.is_admin?
@@ -70,7 +66,6 @@ class UsersController < ApplicationController
             return
         end
         @user = User.find_by(id: active_user_params[:id])
-        pp @user
         unless @user.present?
             render json: { message: "User not found" }, status: :unprocessable_entity
             return
@@ -115,7 +110,6 @@ class UsersController < ApplicationController
     end
     
     def set_user
-        pp "------------"
         @user = User.find_by(id: params[:id])
         unless @user.present?
             render json: { message: "User not found" }, status: :unprocessable_entity
