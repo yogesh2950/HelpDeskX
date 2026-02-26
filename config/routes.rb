@@ -20,7 +20,7 @@ Rails.application.routes.draw do
   post "/users", to: "users#create"
 
   # Showing specific user
-  get "/users/:id", to: "users#show"
+  get "/users/specific/:id", to: "users#show"
 
   # Inactive user
   delete "/users/:id", to: "users#destroy"

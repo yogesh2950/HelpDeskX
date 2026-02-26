@@ -20,7 +20,7 @@ class TicketsController < ApplicationController
             if @ticket.destroy
                 render json: {message: "Ticket deleted successfully"}
             else
-                render json: {error:"tiicket not found"}, status: :not_found
+                render json: {message:"tiicket not found"}, status: :not_found
             end
         else
             render json: {error: "Admin access only !"}, status: :forbidden
@@ -45,10 +45,10 @@ class TicketsController < ApplicationController
             @ticket = Ticket.find_by(id: params[:id])
             permitted_params = params.permit(:status)
         elsif @current_user.is_agent?
-            @ticket = Ticket.find_by(id: params[:id], assigned_to: @current_user.id)
+            @ticket = @current_user.tickets.find_by(id: params[:id])
             permitted_params = params.permit(:status)
         else
-            @ticket = Ticket.find_by(id: params[:id], created_by: @current_user.id)
+            @ticket = @current_user.tickets.find_by(id: params[:id])
             permitted_params = params.permit(:title, :description, :priority)
         end
 
@@ -62,13 +62,6 @@ class TicketsController < ApplicationController
             return
         end
           
-        if permitted_params[:status].present?
-            unless next_status_allowed?(@ticket, permitted_params[:status])
-              render json: { message: "Invalid status transition!" }, status: :unprocessable_entity
-              return
-            end
-        end
-      
         if @ticket.update( permitted_params )
             render json: @ticket, status: :ok
         else
