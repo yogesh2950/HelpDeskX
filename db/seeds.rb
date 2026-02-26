@@ -7,3 +7,13 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+all_users = User.all
+arr = []
+email = all_users.each do |user|
+    first_name, last_name = user.email.split("@")
+    user.update_columns(first_name: first_name, last_name: last_name)
+end
+# puts email
+# email.each do |email|
+

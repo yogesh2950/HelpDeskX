@@ -10,16 +10,16 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_24_053727) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_26_113331) do
   create_table "tickets", force: :cascade do |t|
     t.integer "assigned_to"
     t.datetime "created_at", null: false
     t.integer "created_by"
     t.string "description"
-    t.boolean "is_approval_required"
-    t.boolean "is_assigned"
+    t.boolean "is_approval_required", default: false
+    t.boolean "is_assigned", default: false
     t.integer "priority"
-    t.string "status"
+    t.string "status", default: "open"
     t.string "title"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
@@ -30,11 +30,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_24_053727) do
     t.string "city"
     t.datetime "created_at", null: false
     t.string "email"
-    t.boolean "is_active"
+    t.string "first_name", null: false
+    t.boolean "is_active", default: true
+    t.string "last_name", null: false
     t.string "mobile_no"
-    t.string "name"
     t.string "password_digest"
-    t.string "role"
+    t.string "role", default: "user"
     t.datetime "updated_at", null: false
   end
 

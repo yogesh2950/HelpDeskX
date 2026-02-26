@@ -6,8 +6,13 @@ class UsersController < ApplicationController
     def index
      if @current_user.admin?
       @users = User.all
+      pp "=======", @users.class
      else
         render json: @current_user
+     end
+    #  Search_filter
+     if params[:city].present?
+        @users = User.where(city: params[:city])
      end
     end
    
@@ -98,11 +103,11 @@ class UsersController < ApplicationController
     private
 
     def user_params
-        params.permit(:name, :email, :password, :password_confirmation, :mobile_no, :city)
+        params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city)
     end
     
     def updated_user_params
-      params.permit(:name, :email, :password, :password_confirmation, :mobile_no, :city)
+      params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city)
     end
 
     def set_agent_params
@@ -115,7 +120,7 @@ class UsersController < ApplicationController
             render json: { message: "User not found" }, status: :unprocessable_entity
             return
         end
-        unless @user.is_active == true
+        unless @user.is_active
             render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbidden
             return
         end
