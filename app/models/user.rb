@@ -1,6 +1,7 @@
 class User < ApplicationRecord
     has_secure_password
-    before_validation :downcase_email
+    before_save :downcase_email
+    before_save :strip_params
      has_many :tickets
     
     enum :role, {
@@ -9,17 +10,22 @@ class User < ApplicationRecord
         admin: "admin"
     }, default: "user"
 
-    validates :name, presence: true, format: { with: /\A[a-zA-Z0-9_][a-zA-Z0-9 ]+\z/, message: "name cant start with space and special character  allow onl" }, length: { maximum: 50 }
+    validates :first_name, presence: true, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }
     validates :mobile_no, presence: true, length: { is: 10 }, numericality: true
-    validates :email, presence: true, uniqueness: true, format: { with: /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2,})\z/i }, on: :create
-    validates :password, length: { in: 8..12, message: "Passoword should be between 8 to 12 characters" }, presence: true, on: :create
-    validates :city, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }
+    validates :email, presence: true, uniqueness: true, format: { with: /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2,})\z/i }
+    validates :password_digest, length: { minimum: 8 }, presence: true
+    validates :city, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }
     
     def downcase_email
       self.email = email.downcase
     end
 
-    # scope = by_agent, ->(params).where{role: set_agent_params[:role]}
+    def strip_params
+        self.first_name = first_name.strip
+        self.email = email.strip
+        self.mobile_no = mobile_no.strip
+        self.city = city.strip
+    end
 
     # Checking present roles
     def is_admin?
