@@ -21,9 +21,10 @@ class Ticket < ApplicationRecord
     urgent: 3
   }
 
-        validates :title, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "title cant statrt with the space and specia char"}, length: { maximum: 30}
-  validates :description, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "desription cant start with space or special char"}, length: {maximum: 50}
+  validates :title, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "title cant statrt with the space and specia char"}, length: { maximum: 30}, on: :create
+  validates :description, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "desription cant start with space or special char"}, length: {maximum: 50}, on: :create
   validates :priority, presence: true 
 
-
+  # scope :name, ->{where (:attribute => value)}
+  scope :by_status, ->(params){ where(status: params[:status]) }
 end

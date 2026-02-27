@@ -3,7 +3,7 @@ require "test_helper"
 class UsersTest < ActionDispatch::IntegrationTest
   
   test "updating the user" do
-    patch '/users/3',
+    patch '/users/3.json',
     params: { 
        name: "sahil",
        email: "sagar@gmail.com",
@@ -12,13 +12,12 @@ class UsersTest < ActionDispatch::IntegrationTest
        city: "mumbai"
     },
    headers: { Authorization: "Bearer #{user_token}" }
-    pp response.body
+    # pp response.body
     res = JSON.parse(response.body)
     pp res
 
     assert_equal "sahil", res["name"]
     assert_equal "sagar@gmail.com", res["email"]
-    assert_equal "Sagar@123", res["password_digest"]
     assert_equal "8979879876", res["mobile_no"]
     assert_equal "mumbai", res["city"]
      assert_equal "user", res["role"]
@@ -27,7 +26,7 @@ class UsersTest < ActionDispatch::IntegrationTest
 
 
   test "should create user" do
-    post "/users", 
+    post "/users.json", 
     params: {
       "name": "Yogesh",
       "email": "yogesh2@gmail.com",
@@ -40,8 +39,8 @@ class UsersTest < ActionDispatch::IntegrationTest
     
     res = JSON.parse(response.body)
     pp res
-    assert_equal "9876543210", res["mobile_no"]
-    assert_equal "Yogesh", res["name"]
+    assert_equal 6, res["user_id"]
+    assert_equal "Yogesh", res["user_name"]
     assert_equal "user", res["role"]
     assert_equal true, res["is_active"]
     assert_response :created
@@ -101,19 +100,19 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should view specific user by id" do
-    get "/users/specific/3", 
+    get "/users/specific/3.json", 
     params: { "id": 3},
     headers: { Authorization: "Bearer #{user_token}"}
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 3, res["id"]
+    assert_equal 3, res["user_id"]
     assert_response :ok
   end
 
   test "should not view specific user if invalid_id" do
-    get "/users/specific/5", 
-    params: { "id": 5},
+    get "/users/specific/55", 
+    params: { "id": 55},
     headers: { Authorization: "Bearer #{user_token}"}
 
     res = JSON.parse(response.body)
@@ -133,15 +132,15 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test "should not delete specific user by invalid id" do
+  test "should not delete another user from others loggedin" do
     delete "/users/5", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}"}
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal "User not found", res["message"]
-    assert_response :unprocessable_entity
+    assert_equal "You are not authorized user.", res["message"]
+    assert_response :forbidden
   end
 
   test "should not delete specific user if user is already inactive" do
@@ -197,7 +196,7 @@ class UsersTest < ActionDispatch::IntegrationTest
       password: "Sahil@05"
     },
     headers: { Authorization: "Bearer #{user_token}"}
-    pp JSON.parse(response.body) 
+    # pp JSON.parse(response.body) 
     assert_response :created
   end
 
@@ -208,7 +207,7 @@ class UsersTest < ActionDispatch::IntegrationTest
            password:"Sagar@05"
              },
        headers: { Authorization: "Bearer #{admin_token}"}
-    pp JSON.parse(response.body)
+    # pp JSON.parse(response.body)
     assert_response :success
     end
 
@@ -219,7 +218,7 @@ class UsersTest < ActionDispatch::IntegrationTest
         password:"Sahil@05"
       },
       headers: {Authorization: "Bearer#{user_token}"}
-      pp JSON.parse(response.body)
+      # pp JSON.parse(response.body)
       assert_response :success
     end
 
@@ -230,7 +229,7 @@ class UsersTest < ActionDispatch::IntegrationTest
         password:"Suraj@05"
       },
       headers: {Authorization: "Bearer#{agent_token}"}
-      pp JSON.parse(response.body)
+      # pp JSON.parse(response.body)
       assert_response :success
     end
 
@@ -242,9 +241,22 @@ class UsersTest < ActionDispatch::IntegrationTest
       headers: { Authorization: "Baerer #{admin_token}"}
       pp response.body
        res = set_json_response
-      pp res
+      # pp res
+
+      assert_equal "agent", res["role"]
       assert_response :success
     end
 
+
+    test "should not delete specific by invalid id" do
+      delete "/users/55", 
+      params: { },
+      headers: { Authorization: "Bearer #{user_token}"}
+  
+      res = JSON.parse(response.body)
+      # pp res
+      assert_equal "User not found", res["message"]
+      assert_response :unprocessable_entity
+    end
 
 end
