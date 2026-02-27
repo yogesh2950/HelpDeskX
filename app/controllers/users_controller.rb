@@ -1,12 +1,12 @@
 class UsersController < ApplicationController
-    before_action :set_user, only: [:show, :destroy, :update]
-    before_action :check_valid_user, only: [:update, :show, :destroy]
-    skip_before_action :authorize_request, only: [:create, :login] 
+  before_action :set_user, only: [:show, :destroy, :update]
+  before_action :check_valid_user, only: [:update, :show, :destroy]
+  skip_before_action :authorize_request, only: [:create, :login] 
 
     def index
      if @current_user.admin?
       @users = User.all
-      pp "=======", @users.class
+      # pp "=======", @users.class
      else
         render json: @current_user
      end
@@ -16,19 +16,19 @@ class UsersController < ApplicationController
      end
     end
    
-    def create
-        @user = User.new(user_params)
+  def create
+    @user = User.new(user_params)
 
-        if @user.save
-            render @user, status: :created
-        else
-            render json: { message: @user.errors.full_messages }, status: :unprocessable_entity
-        end
+    if @user.save
+      render @user, status: :created
+    else
+      render json: { message: @user.errors.full_messages }, status: :unprocessable_entity
     end
+  end
 
-    def show
-        render @user, status: :ok 
-    end
+  def show
+    render @user, status: :ok 
+  end
 
 
     def update
@@ -44,7 +44,7 @@ class UsersController < ApplicationController
             user = User.find_by(id: params[:id])
             
             if user.update(set_agent_params)
-                render json: {message: "Role assigned sucessfully"}
+                render json: {message: "Role assigned sucessfully", user: user}, status: :ok
             else
                 render json: {error:"user not found"}, status: :not_found
             end
@@ -53,38 +53,38 @@ class UsersController < ApplicationController
         end
     end
 
-    def destroy
-        if @user.is_admin?
-            render json: { message: "Cannot deactivate admin account" }, status: :unprocessable_entity
-            return
-        end
-        if @user.update(is_active: false)
-            render json: { message: "User deactivated successfully." }, status: :ok
-        else
-            render json: { message: "User is already inactive." }, status: :unprocessable_entity
-        end
+  def destroy
+    if @user.is_admin?
+      render json: { message: "Cannot deactivate admin account" }, status: :unprocessable_entity
+      return
     end
+    if @user.update(is_active: false)
+      render json: { message: "User deactivated successfully." }, status: :ok
+    else
+      render json: { message: "User is already inactive." }, status: :unprocessable_entity
+    end
+  end
 
-    def activate_user
-        unless @current_user.is_admin?
-            render json: { message: "You are not authorized." }, status: :forbidden
-            return
-        end
-        @user = User.find_by(id: active_user_params[:id])
-        unless @user.present?
-            render json: { message: "User not found" }, status: :unprocessable_entity
-            return
-        end
-        unless @user.is_active == false
-            render json: { message: "Your account is already active!"}, status: :forbidden
-            return
-        end
-        if @user.update(is_active: true)
-            render json: { message: "User activated successfully.", user: @user }, status: :ok
-        else
-            render json: @user.errros.full_messages, status: :unprocessable_entity
-        end
+  def activate_user
+    unless @current_user.is_admin?
+      render json: { message: "You are not authorized." }, status: :forbidden
+      return
     end
+    @user = User.find_by(id: active_user_params[:id])
+    unless @user.present?
+      render json: { message: "User not found" }, status: :unprocessable_entity
+      return
+    end
+    unless @user.is_active == false
+      render json: { message: "Your account is already active!"}, status: :forbidden
+      return
+    end
+    if @user.update(is_active: true)
+      render json: { message: "User activated successfully.", user: @user }, status: :ok
+    else
+      render json: @user.errros.full_messages, status: :unprocessable_entity
+    end
+  end
 
     def login
     # user = User.find_by(email: user_params[:email].downcase)
@@ -100,11 +100,12 @@ class UsersController < ApplicationController
         render json: {error: "user not found"}, status: :not_found
    end
   end
-    private
+  
+  private
 
-    def user_params
-        params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city)
-    end
+  def user_params
+    params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city)
+  end
     
     def updated_user_params
       params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city)
@@ -114,26 +115,26 @@ class UsersController < ApplicationController
         params.permit(:role)
     end
     
-    def set_user
-        @user = User.find_by(id: params[:id])
-        unless @user.present?
-            render json: { message: "User not found" }, status: :unprocessable_entity
-            return
-        end
-        unless @user.is_active
-            render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbidden
-            return
-        end
+  def set_user
+    @user = User.find_by(id: params[:id])
+    unless @user.present?
+      render json: { message: "User not found" }, status: :unprocessable_entity
+      return
     end
+    unless @user.is_active
+      render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbidden
+      return
+    end
+  end
 
-    def check_valid_user
-        unless @current_user.id == @user.id
-            render json: { message: "You are not authorized user." }, status: :forbidden
-            return
-        end
+  def check_valid_user
+    unless @current_user.id == @user.id
+      render json: { message: "You are not authorized user." }, status: :forbidden
+      return
     end
+  end
 
-    def active_user_params
-        params.permit(:id)
-    end
+  def active_user_params
+    params.permit(:id)
+  end
 end

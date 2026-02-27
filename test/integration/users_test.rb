@@ -5,7 +5,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "updating the user" do
     patch '/users/3.json',
     params: { 
-       name: "sahil",
+       first_name: "sahil",
        email: "sagar@gmail.com",
       #  password: "Sagar@123",
        mobile_no: "8979879876",
@@ -15,9 +15,9 @@ class UsersTest < ActionDispatch::IntegrationTest
     # pp response.body
     res = JSON.parse(response.body)
     user = res["user"]
-    pp res
+    # pp res
 
-    assert_equal "sahil", res["name"]
+    assert_equal "sahil", res["first_name"]
     assert_equal "sagar@gmail.com", res["email"]
     assert_equal "8979879876", res["mobile_no"]
     assert_equal "mumbai", res["city"]
@@ -29,7 +29,8 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should create user" do
     post "/users.json", 
     params: {
-      "name": "Yogesh",
+      "first_name": "Yogesh",
+      "last_name": "Sutar",
       "email": "yogesh2@gmail.com",
       "password": "12345678",
       "password_confirmation": "12345678",
@@ -39,9 +40,9 @@ class UsersTest < ActionDispatch::IntegrationTest
     headers: {}
     
     res = JSON.parse(response.body)
-    pp res
+    # pp res
     assert_equal 6, res["user_id"]
-    assert_equal "Yogesh", res["user_name"]
+    assert_equal "Yogesh Sutar", res["full_name"]
     assert_equal "user", res["role"]
     assert_equal true, res["is_active"]
     assert_response :created
@@ -50,7 +51,8 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should not create user if same email is present" do
     post "/users", 
     params: {
-      "name": "Yogesh",
+      "first_name": "Yogesh",
+      "last_name": "Sutar",
       "email": "yogesh@gmail.com",
       "password": "12345678",
       "password_confirmation": "12345678",
@@ -68,7 +70,8 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should not create user if there is difference in password and password_confrimation" do
     post "/users", 
     params: {
-      "name": "Yogesh",
+      "first_name": "Yogesh",
+      "last_name": "Sutar",
       "email": "yogesh2@gmail.com",
       "password": "12345678",
       "password_confirmation": "123456789",
@@ -86,7 +89,8 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should not create user if mobile_no is not present" do
     post "/users", 
     params: {
-      "name": "Yogesh",
+      "first_name": "Yogesh",
+      "last_name": "Sutar",
       "email": "yogesh2@gmail.com",
       "password": "12345678",
       "password_confirmation": "12345678",
@@ -235,17 +239,17 @@ class UsersTest < ActionDispatch::IntegrationTest
     end
 
     test "admin should assigned role to the agent" do
-      patch "/assign-role/4",
+      patch "/assign-role/5",
       params: {
         "role": "agent"
       },
-      headers: { Authorization: "Baerer #{admin_token}"}
-      pp response.body
+      headers: { Authorization: "Bearer #{admin_token}"}
+      # pp response.body
        res = set_json_response
       # pp res
 
-      assert_equal "agent", res["role"]
-      assert_response :success
+      assert_equal "agent", res["user"]["role"]
+      assert_response :ok
     end
 
 

@@ -2,7 +2,7 @@
 # json.url user_url(user, format: :json)
 
 json.user_id user.id
-json.user_name user.first_name
+json.full_name user.first_name.to_s.concat(" ", user.last_name.to_s)
 json.user_email user.email
 json.mobile_no user.mobile_no
 json.role user.role
