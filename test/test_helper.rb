@@ -16,7 +16,7 @@ module ActiveSupport
     def user_token
       user_login
       token = JSON.decode(response.body)["token"]
-      pp token
+      # pp token
     end
 
     def admin_login

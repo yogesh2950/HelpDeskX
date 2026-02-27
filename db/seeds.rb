@@ -11,8 +11,8 @@
 all_users = User.all
 arr = []
 email = all_users.each do |user|
-    first_name, last_name = user.email.split("@")
-    user.update_columns(first_name: first_name, last_name: last_name)
+  first_name, last_name = user.email.split("@")
+  user.update_columns(first_name: first_name, last_name: last_name)
 end
 # puts email
 # email.each do |email|
