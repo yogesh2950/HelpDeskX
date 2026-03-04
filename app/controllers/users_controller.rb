@@ -8,14 +8,15 @@ class UsersController < ApplicationController
       @users = User.all
       # pp "=======", @users.class
      else
-        render json: @current_user
-     end
-    #  Search_filter
-     if params[:city].present?
-        @users = User.where(city: params[:city])
-     end
+      render json: @current_user
     end
-   
+    #  Search_filter
+     if search_params[:city].present?
+        # @users = User.where(city: search_params[:city])
+        @users = User.where("Lower(city) = ?", search_params[:city].downcase)
+      end
+    end
+  
   def create
     @user = User.new(user_params)
 
@@ -33,35 +34,41 @@ class UsersController < ApplicationController
 
     def update
       if @user.update(updated_user_params)
-       render json: @user, status: :ok
+       render @user, status: :ok
       else
         render json: {errors: @user.errors.full_messages}, status: :unprocessable_entity
        end 
     end
 
     def assign_role
-        if @current_user.admin?
-            user = User.find_by(id: params[:id])
-            
-            if user.update(set_agent_params)
-                render json: {message: "Role assigned sucessfully", user: user}, status: :ok
-            else
-                render json: {error:"user not found"}, status: :not_found
-            end
-        else
-            render json: {error: "Admin access only !"}, status: :unauthorized
-        end
+      if @current_user.admin?
+          user = User.find_by(id: params[:id])
+          
+          if user.update(set_agent_params)
+              render json: {message: "Role assigned sucessfully", user: user}, status: :ok
+          else
+              render json: {error:"user not found"}, status: :not_found
+          end
+      else
+          render json: {error: "Admin access only !"}, status: :unauthorized
+      end
     end
 
   def destroy
+    # pp @user
     if @user.is_admin?
-      render json: { message: "Cannot deactivate admin account" }, status: :unprocessable_entity
+      render json: { message: "Cannot deactivate admin account" }, status: :forbidden
       return
     end
+    unless @user.is_active == true
+      render json: { message: "User is already deactivated successfully."}, status: :unprocessable_entity
+      return
+    end
+
     if @user.update(is_active: false)
       render json: { message: "User deactivated successfully." }, status: :ok
     else
-      render json: { message: "User is already inactive." }, status: :unprocessable_entity
+      render json: { message: @user.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
@@ -75,12 +82,13 @@ class UsersController < ApplicationController
       render json: { message: "User not found" }, status: :unprocessable_entity
       return
     end
+    # pp @user
     unless @user.is_active == false
       render json: { message: "Your account is already active!"}, status: :forbidden
       return
     end
     if @user.update(is_active: true)
-      render json: { message: "User activated successfully.", user: @user }, status: :ok
+      render json: { message: "User activated successfully."}, status: :ok
     else
       render json: @user.errros.full_messages, status: :unprocessable_entity
     end
@@ -121,7 +129,7 @@ class UsersController < ApplicationController
       render json: { message: "User not found" }, status: :unprocessable_entity
       return
     end
-    unless @user.is_active
+    unless @user.is_active?
       render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbidden
       return
     end
@@ -136,5 +144,9 @@ class UsersController < ApplicationController
 
   def active_user_params
     params.permit(:id)
+  end
+
+  def search_params
+    params.permit(:city)
   end
 end

@@ -13,7 +13,7 @@ Rails.application.routes.draw do
   #To activate user
   patch "/users/active", to: "users#activate_user"
   
-  patch '/users/:id', to: "users#update"
+  patch '/users/update/:id', to: "users#update"
   post "/login", to: "users#login"
   
   # Creating user
@@ -23,7 +23,7 @@ Rails.application.routes.draw do
   get "/users/specific/:id", to: "users#show"
 
   # Inactive user
-  delete "/users/:id", to: "users#destroy"
+  patch "/users/deactive/:id", to: "users#destroy"
 
   patch "/assign-role/:id", to: "users#assign_role"
 
@@ -40,7 +40,10 @@ Rails.application.routes.draw do
   # Assign ticket to agent
   patch "/tickets/assign-agent", to: "tickets#assign_agent"
   
+  # Ticket Approver
+  patch "/tickets/approver/:id", to: "tickets#approve_ticket"  
+  
   # Update ticket
   patch "/tickets/:id", to: "tickets#update"
-  
+
 end

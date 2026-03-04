@@ -3,7 +3,7 @@ require "test_helper"
 class UsersTest < ActionDispatch::IntegrationTest
   
   test "updating the user" do
-    patch '/users/3.json',
+    patch '/users/update/3.json',
     params: { 
        first_name: "sahil",
        email: "sagar@gmail.com",
@@ -17,8 +17,8 @@ class UsersTest < ActionDispatch::IntegrationTest
     user = res["user"]
     # pp res
 
-    assert_equal "sahil", res["first_name"]
-    assert_equal "sagar@gmail.com", res["email"]
+    assert_equal "sahil Jadhav", res["full_name"]
+    assert_equal "sagar@gmail.com", res["user_email"]
     assert_equal "8979879876", res["mobile_no"]
     assert_equal "mumbai", res["city"]
      assert_equal "user", res["role"]
@@ -127,7 +127,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should delete specific user by id" do
-    delete "/users/3", 
+    patch "/users/deactive/3", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
 
@@ -138,7 +138,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not delete another user from others loggedin" do
-    delete "/users/5", 
+    patch "/users/deactive/5", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}"}
 
@@ -149,11 +149,11 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not delete specific user if user is already inactive" do
-    delete "/users/3", 
+    patch "/users/deactive/3", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
 
-    delete "/users/3", 
+    patch "/users/deactive/3", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
 
@@ -164,7 +164,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should reactivate specific user by id" do
-    delete "/users/3", 
+    patch "/users/deactive/3", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
     # pp JSON.parse(response.body) #user deactivated successfully
@@ -253,15 +253,15 @@ class UsersTest < ActionDispatch::IntegrationTest
     end
 
 
-    test "should not delete specific by invalid id" do
-      delete "/users/55", 
-      params: { },
-      headers: { Authorization: "Bearer #{user_token}"}
-  
-      res = JSON.parse(response.body)
-      # pp res
-      assert_equal "User not found", res["message"]
-      assert_response :unprocessable_entity
-    end
+  test "should not delete specific by invalid id" do
+    patch "/users/deactive/55", 
+    params: { },
+    headers: { Authorization: "Bearer #{user_token}"}
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal "User not found", res["message"]
+    assert_response :unprocessable_entity
+  end
 
 end

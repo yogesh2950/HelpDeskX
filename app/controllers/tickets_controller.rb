@@ -64,11 +64,26 @@ class TicketsController < ApplicationController
       render json: { message: "Ticket is Assigned to Agent, You cannot update it!" }, status: :unprocessable_entity
       return
     end
-          
-    if @ticket.update( permitted_params )
-      render json: @ticket, status: :ok
+
+    # If rejected need to specify reason for rejection
+    if permitted_params[:status] == "rejected"
+      reject_message = params.permit(:rejection_message)
+      unless reject_message[:rejection_message].present?
+        render json: {message: "Reason for rejection is needed!"}, status: :unprocessable_entity
+        return
+      end
+      combined_params = permitted_params.merge(reject_message)
+      if @ticket.update(combined_params)
+        render json: @ticket, status: :ok
+      else
+        render json: { message: @ticket.errros.full_messages }, status: :unprocessable_entity
+      end 
     else
-      render json: { message: @ticket.errors.full_messages }, status: :unprocessable_entity
+      if @ticket.update( permitted_params )
+        render json: @ticket, status: :ok
+      else
+        render json: { message: @ticket.errors.full_messages }, status: :unprocessable_entity
+      end
     end
   end
 
@@ -104,7 +119,44 @@ class TicketsController < ApplicationController
     end
   end
 
-   
+  def approve_ticket
+    # Ticket is approved by admin only
+    unless @current_user.is_admin?
+      render json: { message: "You are not authorized!" }, status: :unprocessable_entity
+      return
+    end
+    @ticket = Ticket.find_by(id: params[:id])
+    unless @ticket.present?
+      render json: { status: false, message: "Ticket Not Found" }, status: :unprocessable_entity
+      return
+    end
+    permitted_params = params.permit(:status)
+
+    # if approved or rejected
+    if permitted_params[:status] == "approved"
+      if @ticket.update( permitted_params )
+        render json: @ticket, status: :ok
+      else
+        render json: { message: @ticket.errors.full_messages }, status: :unprocessable_entity
+      end
+      # if rejected needs rejection message
+    elsif permitted_params[:status] == "rejected"
+      reject_reason = params.permit(:rejection_message)
+      unless reject_reason[:rejection_message].present?
+        render json: {message: "Reason for rejection is needed!"}, status: :unprocessable_entity
+        return
+      end
+
+      combined_params = permitted_params.merge(reject_reason)
+      if @ticket.update( combined_params )
+        render json: @ticket, status: :ok
+      else
+        render json: { message: @ticket.errors.full_messages }, status: :unprocessable_entity
+      end
+    else
+      render json: {message: "Invalid Status"}, status: :unprocessable_entity
+    end
+  end
 
   private
 
