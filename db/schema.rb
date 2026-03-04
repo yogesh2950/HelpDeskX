@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_26_113331) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_04_060015) do
   create_table "tickets", force: :cascade do |t|
     t.integer "assigned_to"
     t.datetime "created_at", null: false
@@ -19,6 +19,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_26_113331) do
     t.boolean "is_approval_required", default: false
     t.boolean "is_assigned", default: false
     t.integer "priority"
+    t.text "rejection_message"
     t.string "status", default: "open"
     t.string "title"
     t.datetime "updated_at", null: false

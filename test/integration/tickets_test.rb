@@ -234,6 +234,87 @@ class TicketsTest < ActionDispatch::IntegrationTest
      assert_response :not_found
     end
 
+  test "can reject status of ticket if admin is logged_in" do
+    patch "/tickets/1",
+    params: {
+      status: "rejected",
+      rejection_message: "mistakenly created"
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal "mistakenly created", res["rejection_message"]
+    assert_response :ok
+  end
+
+  test "Ticket status should change from open to awaiting_approval if is_approval_needed" do
+    post '/tickets', 
+    params: {
+      title: "screen",
+      description: "screen is not working",
+      priority: "high",
+      is_approval_required: true
+    },
+    headers: { Authorization: "Bearer #{user_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "screen", res["ticket"]["title"]
+    assert_equal "awaiting_approval", res["ticket"]["status"]
+    assert_response :created
+  end
   
+  test "Ticket status should set to open if is_approval_needed is false" do
+    post '/tickets', 
+    params: {
+      title: "screen",
+      description: "screen is not working",
+      priority: "high",
+      is_approval_required: false
+    },
+    headers: { Authorization: "Bearer #{user_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "screen", res["ticket"]["title"]
+    assert_equal "open", res["ticket"]["status"]
+    assert_response :created
+  end
    
+  test "Admin should approve ticket if it's on awaiting_approval" do
+    patch '/tickets/approver/3', 
+    params: {
+      status: "approved"
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "approved", res["status"]
+    assert_response :ok
+  end
+
+  test "Admin can reject ticket if it's on awaiting_approval" do
+    patch '/tickets/approver/3', 
+    params: {
+      status: "rejected",
+      rejection_message: "xyz"
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "rejected", res["status"]
+    assert_equal "xyz", res["rejection_message"]
+    assert_response :ok
+  end
+
+  test "Admin cannot reject ticket if reason is not mentioned" do
+    patch '/tickets/approver/3', 
+    params: {
+      status: "rejected"
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "Reason for rejection is needed!", res["message"]
+    assert_response :unprocessable_entity
+  end
 end
