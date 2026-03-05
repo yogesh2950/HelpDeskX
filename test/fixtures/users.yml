@@ -2,7 +2,8 @@
 
 user:
   id: 3
-  name: "sahil"
+  first_name: "sahil"
+  last_name: "Jadhav"
   password_digest: "$2a$12$fCrCsNB6sYWuWAzKVLftLOI68/YHTfONd74APWF5oMeMrG0oX2zDK"
   mobile_no: "8979879876"
   city: "mumbai"
@@ -13,7 +14,8 @@ user:
 
 one:
   id: 1
-  name: "Yogesh"
+  first_name: "Yogesh"
+  last_name: "Sutar"
   password_digest: "$2a$12$a06.Ak3WzgIGrfhnvPqVveGbXUPn6QZdRXOSZULVzgIqcYwWbr06m"
   mobile_no: "9876543210"
   city: "Pune"
@@ -24,7 +26,8 @@ one:
 
 two:
   id: 2
-  name: "Sagar"
+  first_name: "Sagar"
+  last_name: "Gaikwad"
   password_digest: "$2a$12$zkIyoRMvK1k6lG/uM7bxY.lus4SiFibNp77fOowUHzuJaTtqwL2qy"
   mobile_no: "9876543217"
   city: "Mumbai"
@@ -36,7 +39,8 @@ two:
 
 three:
   id: 4
-  name: "Suraj"
+  first_name: "Suraj"
+  last_name: "Pawar"
   #  pass:Suraj@05
   password_digest: "$2a$12$zJc7PEXbUn3Lxy/uAtNKsuUh01huqTrc//cyoOHKYV6.TAH51eXhe"
   mobile_no: "8979879876"
@@ -45,10 +49,10 @@ three:
   is_active: true
   role: "user"
 
-
-four: 
+four:
   id: 5
-  name: "sagar"
+  first_name: "sagar"
+  last_name: "Chavan"
   email: "sagar5@gmail.com"
   password_digest: "$2a$12$6ZfY2pos1TAt55vgYXbFLeczYE3bOO6.JZYb0LPTFrlnuC5yaF4l6"
   mobile_no: "9000000000"

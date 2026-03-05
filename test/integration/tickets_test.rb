@@ -18,14 +18,14 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
-     pp res
+    #  pp res
     assert_equal "screen", res["ticket"]["title"]
     assert_equal "screen is not working", res["ticket"]["description"]
     assert_equal "open", res["ticket"]["status"]
     assert_response :created
   end
 
-   test "should not start title and descriptin with space "  do
+   test "should not start title and descriptin with space"  do
     post '/tickets', 
     params: {
       title: " screen",
@@ -37,11 +37,10 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
-     pp res
-    assert_equal "screen", res["ticket"]["title"]
-    assert_equal "screen is not working", res["ticket"]["description"]
-    assert_equal "open", res["ticket"]["status"]
-    assert_response :created
+    #  pp res
+     assert_equal ["Title title cant statrt with the space and specia char",
+     "Description desription cant start with space or special char"], res["error"]
+    assert_response :unprocessable_entity
   end
 
   test "should not start title & descriptin with  special characters"  do
@@ -56,11 +55,10 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
-     pp res
-    assert_equal "screen", res["ticket"]["title"]
-    assert_equal "screen is not working", res["ticket"]["description"]
-    assert_equal "open", res["ticket"]["status"]
-    assert_response :created
+    #  pp res
+    assert_equal ["Title title cant statrt with the space and specia char",
+    "Description desription cant start with space or special char"], res["error"]
+    assert_response :unprocessable_entity
   end
 
 
@@ -206,7 +204,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     get "/tickets/1",
     headers: { Authorization: "Bearer #{user_token}"}
     res =set_json_response
-    pp res
+    # pp res
     assert_response :success
   end
 
@@ -214,26 +212,26 @@ class TicketsTest < ActionDispatch::IntegrationTest
     get "/tickets/5",
     headers: { Authorization: "Bearer #{user_token}"}
     res =set_json_response
-    pp res
-    assert_equal "Ticket not found", res["message"]
-     assert_response :unprocessable_entity
+    # pp res
+    assert_equal "Ticket not found", res["error"]
+     assert_response :not_found
   end
   
   test "admin should delete the ticket" do
     delete "/tickets/1",
     headers: { Authorization: "Bearer #{admin_token}"}
     res =set_json_response
-    pp res
+    # pp res
     assert_response :success
   end
 
-    test "user should  not delete the ticket by user_id" do
+    test "user should  not  found ticket by ticket-id" do
      delete "/tickets/5",
      headers: { Authorization: "Bearer #{user_token}"}
      res =set_json_response
-     pp res
-     assert_equal "Ticket not found", res["message"]
-     assert_response :unprocessable_entity
+    #  pp res
+     assert_equal "Ticket not found", res["error"]
+     assert_response :not_found
     end
 
   
