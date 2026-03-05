@@ -1,6 +1,6 @@
 class Ticket < ApplicationRecord
   belongs_to :user
-  
+  after_create :approval_request
   
 
   enum :status, { 
@@ -9,7 +9,8 @@ class Ticket < ApplicationRecord
     approved: "approved", 
     in_progress: "in_progress", 
     resolved: "resolved", 
-    closed: "closed" 
+    closed: "closed",
+    rejected: "rejected"
  
 
   }, default: "open"
@@ -27,4 +28,14 @@ class Ticket < ApplicationRecord
 
   # scope :name, ->{where (:attribute => value)}
   scope :by_status, ->(params){ where(status: params[:status]) }
+
+  private
+
+  def approval_request
+    if self.is_approval_required
+      self.status = "awaiting_approval"
+    end
+  end
+
+
 end
