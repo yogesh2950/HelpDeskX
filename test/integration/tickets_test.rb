@@ -228,7 +228,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-    test "user should  not delete the ticket by user_id" do
+    test "user should  not  found ticket by ticket-id" do
      delete "/tickets/5",
      headers: { Authorization: "Bearer #{user_token}"}
      res =set_json_response

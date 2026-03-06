@@ -47,7 +47,7 @@ three:
   city: "mumbai"
   email: "suraj@gmail.com"
   is_active: true
-  role: "agent"
+  role: "user"
 
 four:
   id: 5

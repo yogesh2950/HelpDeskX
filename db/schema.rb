@@ -19,11 +19,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_04_060015) do
     t.datetime "created_at", null: false
     t.integer "created_by"
     t.string "description"
-    t.boolean "is_approval_required", default: false
-    t.boolean "is_assigned", default: false
+    t.boolean "is_approval_required"
+    t.boolean "is_assigned"
     t.integer "priority"
     t.text "rejection_message"
-    t.string "status", default: "open"
+    t.string "status"
     t.string "title"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false

@@ -1,32 +1,32 @@
 class TicketsController < ApplicationController
-     before_action :set_ticket, only: [:show, :destroy]
+  before_action :set_ticket, only: [:show, :destroy]
      
     def show
         render @ticket, status: :ok
     end
 
-    def create
-        @ticket = @current_user.tickets.new(ticket_params)
-        @ticket.created_by = @current_user.id
-        if @ticket.save
-            render json: {message: "ticket created", ticket: @ticket.as_json(except:[:priority, :is_assigned, :is_approval_required, :assigned_to])}, status: :created
-        else
-            render json:{error: @ticket.errors.full_messages}, status: :unprocessable_entity
-        end
-    end
+  def create
+      @ticket = @current_user.tickets.new(ticket_params)
+      @ticket.created_by = @current_user.id
+      if @ticket.save
+          render json: {message: "ticket created", ticket: @ticket.as_json(except:[:priority, :is_assigned, :is_approval_required, :assigned_to])}, status: :created
+      else
+          render json:{error: @ticket.errors.full_messages}, status: :unprocessable_entity
+      end
+  end
 
-    def  destroy
-        if @current_user.admin?
-            if @ticket.destroy
-                render json: {message: "Ticket deleted successfully"}
-            else
-                render json: {message:"tiicket not found"}, status: :not_found
-            end
-        else
-            render json: {error: "Admin access only !"}, status: :forbidden
-        end
+  def  destroy
+      if @current_user.admin?
+          if @ticket.destroy
+              render json: {message: "Ticket deleted successfully"}
+          else
+              render json: {message:"tiicket not found"}, status: :not_found
+          end
+      else
+          render json: {error: "Admin access only !"}, status: :forbidden
+      end
 
-    end
+  end
 
   def index
     if @current_user.admin?
@@ -38,7 +38,7 @@ class TicketsController < ApplicationController
     end
     # Sort by status
     @tickets = @tickets.by_status(show_params) if show_params[:status].present?
-
+    
     # render json: {ticket_count: @tickets.count, ticket:@tickets}, status: :ok
   end
 
@@ -175,11 +175,11 @@ class TicketsController < ApplicationController
 
   private
 
-    def set_ticket
-     @ticket = Ticket.find_by(id: params[:id])
-      return if @ticket
-       render json: { error: "Ticket not found" }, status: :not_found
-    end
+  def set_ticket
+    @ticket = Ticket.find_by(id: params[:id])
+    return if @ticket
+      render json: { error: "Ticket not found" }, status: :not_found
+  end
 
   def ticket_params
     params.permit(:title, :description, :priority, :is_approval_required)
