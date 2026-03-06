@@ -1,12 +1,12 @@
 class User < ApplicationRecord
   has_secure_password
-  before_save :downcase_email
-  before_save :strip_params
+  before_validation :downcase_email
+  before_validation :strip_params
   has_many :tickets
 
-  validate :emai_validationa
+  # validate :emai_validationa
   
-    
+  
   enum :role, {
     user: "user",
     agent: "agent",
@@ -46,11 +46,11 @@ class User < ApplicationRecord
   #   self.role == "user"
   # end
 
-  private
+  # private
 
-  def emai_validationa
-    if email.present? && !email.match?(/\A[a-zA-Z0-9]/)
-    errors.add(:email, "cannot start with a special character or space")
-   end
-  end
+  # def emai_validationa
+  #   if email.present? && !email.match?(/\A[a-zA-Z0-9]/)
+  #   errors.add(:email, "cannot start with a special character or space")
+  #  end
+  # end
 end
