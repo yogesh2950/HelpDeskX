@@ -137,7 +137,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test "should not delete another user from others loggedin" do
+  test "should not delete another user from others logged in" do
     patch "/users/deactive/5", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}"}

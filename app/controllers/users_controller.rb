@@ -1,6 +1,6 @@
 class UsersController < ApplicationController
   before_action :set_user, only: [:show, :destroy, :update]
-  # before_action :check_valid_user, only: [:update, :show, :destroy]
+  before_action :check_valid_user, only: [:update, :show, :destroy]
   skip_before_action :authorize_request, only: [:create, :login] 
 
   def index
@@ -8,7 +8,7 @@ class UsersController < ApplicationController
     @users = User.all
     # pp "=======", @users.class
     else
-    render json: @current_user
+    render json: {message: "You are not authorized User!" }, status: :unauthorized
   end
   #  Search_filter
     if search_params[:city].present?
@@ -32,11 +32,7 @@ class UsersController < ApplicationController
   end
 
   def show
-    if  @current_user.admin?
     render @user, status: :ok 
-    else
-      render json: {message: "admin access only ...."}
-    end
   end
 
 
@@ -143,12 +139,12 @@ class UsersController < ApplicationController
     end
   end
 
-  # def check_valid_user
-  #   unless @current_user.id == @user.id
-  #     render json: { message: "You are not authorized user." }, status: :forbidden
-  #     return
-  #   end
-  # end
+  def check_valid_user
+    unless @current_user.id == @user.id
+      render json: { message: "You are not authorized user." }, status: :forbidden
+      return
+    end
+  end
 
   def active_user_params
     params.permit(:id)

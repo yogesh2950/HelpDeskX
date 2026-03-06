@@ -99,7 +99,7 @@ class TicketsController < ApplicationController
 
   def assign_agent
     # Admins can assign ticket to agents
-    @current_user
+    # @current_user
     unless @current_user.admin?
       render json: { message: "You are not authorized!" }, status: :unprocessable_entity
       return
