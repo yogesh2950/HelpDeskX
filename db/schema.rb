@@ -13,7 +13,6 @@
 ActiveRecord::Schema[8.1].define(version: 2026_03_04_060015) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
-  enable_extension "pgcrypto"
 
   create_table "tickets", force: :cascade do |t|
     t.integer "assigned_to"

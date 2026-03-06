@@ -64,7 +64,7 @@ class UsersController < ApplicationController
 
   def destroy
     # pp @user
-    if @user.is_admin?
+    if @user.admin?
       render json: { message: "Cannot deactivate admin account" }, status: :forbidden
       return
     end
@@ -81,7 +81,7 @@ class UsersController < ApplicationController
   end
 
   def activate_user
-    unless @current_user.is_admin?
+    unless @current_user.admin?
       render json: { message: "You are not authorized." }, status: :forbidden
       return
     end

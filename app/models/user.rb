@@ -34,18 +34,17 @@ class User < ApplicationRecord
   end
 
   # Checking present roles
-  def is_admin?
-    self.role == "admin"
-  end
+  # def is_admin?
+  #   self.role == "admin"
+  # end
 
-  def is_agent?
-    self.role == "agent"
-  end
-
-  def is_user?
-    self.role == "user"
-  end
-
+  # def is_agent?
+  #   self.role == "agent"
+  # end
+  
+  # def is_user?
+  #   self.role == "user"
+  # end
 
   private
 
@@ -54,5 +53,4 @@ class User < ApplicationRecord
     errors.add(:email, "cannot start with a special character or space")
    end
   end
-
 end
