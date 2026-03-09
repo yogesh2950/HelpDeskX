@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_04_060015) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_09_064026) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -19,8 +19,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_04_060015) do
     t.datetime "created_at", null: false
     t.integer "created_by"
     t.string "description"
-    t.boolean "is_approval_required", default: false
-    t.boolean "is_assigned", default: false
+    t.boolean "is_approval_required", default: false, null: false
+    t.boolean "is_assigned", default: false, null: false
     t.integer "priority"
     t.text "rejection_message"
     t.string "status", default: "open"
@@ -35,7 +35,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_04_060015) do
     t.datetime "created_at", null: false
     t.string "email"
     t.string "first_name", null: false
-    t.boolean "is_active", default: true
+    t.boolean "is_active", default: true, null: false
     t.string "last_name", null: false
     t.string "mobile_no"
     t.string "password_digest"

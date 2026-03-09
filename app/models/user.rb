@@ -11,7 +11,7 @@ class User < ApplicationRecord
     user: "user",
     agent: "agent",
     admin: "admin"
-  }, default: "user"
+  }, default: "user", validate: true
 
   validates :first_name, presence: true, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }, on: :create
   validates :last_name, presence: true, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }, on: :create
@@ -20,17 +20,17 @@ class User < ApplicationRecord
 
   validates :password_digest, length: { minimum: 8 }, presence: true
   validates :city, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }
-    
+
   def downcase_email
     self.email = email.downcase
   end
 
   def strip_params
-    self.first_name = first_name.strip
-    self.last_name = last_name.strip
-    self.email = email.strip
-    self.mobile_no = mobile_no.strip
-    self.city = city.strip
+    self.first_name = first_name&.strip
+    self.last_name = last_name&.strip
+    self.email = email&.strip
+    self.mobile_no = mobile_no&.strip
+    self.city = city&.strip
   end
 
   # Checking present roles
