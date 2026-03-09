@@ -11,14 +11,15 @@ class UsersController < ApplicationController
     render json: {message: "You are not authorized User!" }, status: :unauthorized
   end
   #  Search_filter
-    if search_params[:city].present?
       # @users = User.where(city: search_params[:city])
-      @users = User.where("Lower(city) = ?", search_params[:city].downcase)
-    end
+      # @users = User.where("Lower(city) = ?", search_params[:city].downcase)
+      @users = User.where('city ILIKE ?', search_params[:city]) if search_params[:city].present?
+      @users  = User.where('mobile_no ILIKE ?', search_params[:mobile_no]) if search_params[:mobile_no].present?
 
-    if search_params[:mobile_no].present?
-      @users  = User.where(mobile_no: search_params[:mobile_no])
-    end
+    # if search_params[:city].present? && search_params[:mobile_no].present?
+    #   @users = User.where("city ILIKE ? AND mobile_no ILIKE ?", search_params[:city], search_params[:mobile_no])
+    # end
+
   end
   
   def create
@@ -46,12 +47,12 @@ class UsersController < ApplicationController
 
   def assign_role
     if @current_user.admin?
-        user = User.find_by(id: params[:id])
+        @user = User.find_by(id: params[:id])
         
-        if user.update(set_agent_params)
-            render json: {message: "Role assigned sucessfully", user: user}, status: :ok
+        if @user.update(set_agent_params)
+            render @user, status: :ok
         else
-            render json: {error:"user not found"}, status: :not_found
+            render json: {error:@user.errors.full_messages}, status: :unprocessable_entity
         end
     else
         render json: {error: "Admin access only !"}, status: :unauthorized
