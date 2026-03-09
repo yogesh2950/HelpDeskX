@@ -15,15 +15,13 @@
 default: &default
   adapter: postgresql
   encoding: unicode
+  # For details on connection pooling, see Rails configuration guide
+  # https://guides.rubyonrails.org/configuring.html#database-pooling
   username: postgres
   password: 1234
   host: 127.0.0.1
   port: 5432
-  # pool: 5
-  # For details on connection pooling, see Rails configuration guide
-  # https://guides.rubyonrails.org/configuring.html#database-pooling
   max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
-
 
 development:
   <<: *default
@@ -107,5 +105,4 @@ production:
   cable:
     <<: *primary_production
     database: help_desk_x_production_cable
-# ase: storage/production_cable.sqlite3
     migrations_paths: db/cable_migrate

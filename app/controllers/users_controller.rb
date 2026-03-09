@@ -1,6 +1,6 @@
 class UsersController < ApplicationController
   before_action :set_user, only: [:show, :destroy, :update]
-  # before_action :check_valuuid_user, only: [:update, :show, :destroy]
+  before_action :check_valid_user, only: [:update, :show, :destroy]
   skip_before_action :authorize_request, only: [:create, :login] 
 
   def index
@@ -8,7 +8,7 @@ class UsersController < ApplicationController
     @users = User.all
     # pp "=======", @users.class
     else
-    render json: @current_user
+    render json: {message: "You are not authorized User!" }, status: :unauthorized
   end
   #  Search_filter
     # if search_params[:city].present?
@@ -35,11 +35,8 @@ class UsersController < ApplicationController
   end
 
   def show
-    if  @current_user.admin?
+    
     render @user, status: :ok 
-    else
-      render json: {message: "admin access only ...."}
-    end
   end
 
 
@@ -67,8 +64,8 @@ class UsersController < ApplicationController
 
   def destroy
     # pp @user
-    if @user.is_admin?
-      render json: { message: "Cannot deactivate admin account" }, status: :forbuuidden
+    if @user.admin?
+      render json: { message: "Cannot deactivate admin account" }, status: :forbidden
       return
     end
     unless @user.is_active == true
@@ -84,8 +81,8 @@ class UsersController < ApplicationController
   end
 
   def activate_user
-    unless @current_user.is_admin?
-      render json: { message: "You are not authorized." }, status: :forbuuidden
+    unless @current_user.admin?
+      render json: { message: "You are not authorized." }, status: :forbidden
       return
     end
     @user = User.find_by(id: active_user_params[:id])
@@ -110,7 +107,7 @@ class UsersController < ApplicationController
      @user = User.find_by(email: user_params[:email].downcase)
      if @user.present?
       if @user&.authenticate(params[:password])
-       token = JsonWebToken.encode(user_uuid: @user.id)
+       token = JsonWebToken.encode(user_id: @user.id)
       render json: { message: "Login successful", token: token }, status: :created
      else
       render json: { message: "Invaluuid email or password"}, status: :unauthorized
@@ -135,7 +132,8 @@ class UsersController < ApplicationController
     end
     
   def set_user
-    @user = User.find_by(id: params[:id])
+    # @user = User.find_by(id: params[:id])
+     @user = User.find_by!(id: params[:id])
     unless @user.present?
       render json: { message: "User not found" }, status: :unprocessable_entity
       return
@@ -146,12 +144,12 @@ class UsersController < ApplicationController
     end
   end
 
-  # def check_valuuid_user
-  #   unless @current_user.id == @user.id
-  #     render json: { message: "You are not authorized user." }, status: :forbuuidden
-  #     return
-  #   end
-  # end
+  def check_valid_user
+    unless @current_user.id == @user.id
+      render json: { message: "You are not authorized user." }, status: :forbidden
+      return
+    end
+  end
 
   def active_user_params
     params.permit(:id)

@@ -16,7 +16,8 @@ class ApplicationController < ActionController::API
     elsif decoded.nil?
      render json: { message: "Invalid token" }, status: :unauthorized
     else
-    @current_user = User.find(decoded[:user_id])
+      pp "*****", decoded
+    @current_user = User.find_by(id: decoded[:user_id])
    end
  end
 

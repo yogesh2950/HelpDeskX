@@ -35,28 +35,22 @@ class User < ApplicationRecord
   end
 
   # Checking present roles
-  def is_admin?
-    self.role == "admin"
-  end
-
-  def is_agent?
-    self.role == "agent"
-  end
-
-  def is_user?
-    self.role == "user"
-  end
-
-   scope :by_city, ->(city) {where(city: city) }
-   scope :by_role, ->(role) {where(role: role)}
-
-
-  # private
-
-  # def emai_validationa
-  #   if email.present? && !email.match?(/\A[a-zA-Z0-9]/)
-  #   errors.add(:email, "cannot start with a special character or space")
-  #  end
+  # def is_admin?
+  #   self.role == "admin"
   # end
 
+  # def is_agent?
+  #   self.role == "agent"
+  # end
+  
+  # def is_user?
+  #   self.role == "user"
+  # end
+
+
+  def emai_validationa
+    if email.present? && !email.match?(/\A[a-zA-Z0-9]/)
+    errors.add(:email, "cannot start with a special character or space")
+   end
+  end
 end

@@ -137,7 +137,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test "should not delete another user from others loggedin" do
+  test "should not delete another user from others logged in" do
     patch "/users/deactive/5", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}"}
@@ -264,4 +264,25 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "should view all user if admin logged in" do
+    get "/users.json", 
+    params: {},
+    headers: { Authorization: "Bearer #{admin_token}"}
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal 5, res["total_count"]
+    assert_response :ok
+  end
+
+  test "should not view all users if user logged in instead view only his profile" do
+    get "/users.json", 
+    params: {},
+    headers: { Authorization: "Bearer #{user_token}"}
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal "You are not authorized User!", res["message"]
+    assert_response :unauthorized
+  end
 end
