@@ -2,7 +2,7 @@ class TicketsController < ApplicationController
   before_action :set_ticket, only: [:show, :destroy]
      
   def show
-      render @ticket
+      render json: @ticket
   end
 
   def create
@@ -51,7 +51,8 @@ class TicketsController < ApplicationController
       @ticket = @current_user.tickets.find_by(id: params[:id])
       permitted_params = params.permit(:status)
     else
-      @ticket = @current_user.tickets.find_by(id: params[:id])
+      # @ticket = @current_user.tickets.find_by(id: params[:id])
+        @ticket = Ticket.find_by(id: params[:id], created_by: @current_user.id)
       permitted_params = params.permit(:title, :description, :priority)
     end
 
@@ -76,7 +77,7 @@ class TicketsController < ApplicationController
       if @ticket.update(combined_params)
         render json: @ticket, status: :ok
       else
-        render json: { message: @ticket.errros.full_messages }, status: :unprocessable_entity
+        render json: { message: @ticket.erros.full_messages }, status: :unprocessable_entity
       end 
     else
       if @ticket.update( permitted_params )

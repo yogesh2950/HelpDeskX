@@ -27,6 +27,7 @@ default: &default
 
 development:
   <<: *default
+  template: template0
   database: help_desk_x_development
 
   # The specified database role being used to connect to PostgreSQL.

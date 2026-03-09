@@ -1,6 +1,6 @@
 class UsersController < ApplicationController
   before_action :set_user, only: [:show, :destroy, :update]
-  # before_action :check_valid_user, only: [:update, :show, :destroy]
+  # before_action :check_valuuid_user, only: [:update, :show, :destroy]
   skip_before_action :authorize_request, only: [:create, :login] 
 
   def index
@@ -11,15 +11,18 @@ class UsersController < ApplicationController
     render json: @current_user
   end
   #  Search_filter
-    if search_params[:city].present?
-      # @users = User.where(city: search_params[:city])
-      @users = User.where("Lower(city) = ?", search_params[:city].downcase)
+    # if search_params[:city].present?
+    #   # @users = User.where(city: search_params[:city])
+    #   @users = User.where("Lower(city) = ?", search_params[:city].downcase)
+    # end
+
+    # if search_params[:mobile_no].present?
+    #   @users  = User.where(mobile_no: search_params[:mobile_no])
+    # end
+      @users = User.where(mobile_no: search_params[:mobile_no]).where(status: 'active') if search_params[:mobile_no].present?
     end
 
-    if search_params[:mobile_no].present?
-      @users  = User.where(mobile_no: search_params[:mobile_no])
-    end
-  end
+      
   
   def create
     @user = User.new(user_params)
@@ -65,7 +68,7 @@ class UsersController < ApplicationController
   def destroy
     # pp @user
     if @user.is_admin?
-      render json: { message: "Cannot deactivate admin account" }, status: :forbidden
+      render json: { message: "Cannot deactivate admin account" }, status: :forbuuidden
       return
     end
     unless @user.is_active == true
@@ -82,7 +85,7 @@ class UsersController < ApplicationController
 
   def activate_user
     unless @current_user.is_admin?
-      render json: { message: "You are not authorized." }, status: :forbidden
+      render json: { message: "You are not authorized." }, status: :forbuuidden
       return
     end
     @user = User.find_by(id: active_user_params[:id])
@@ -92,7 +95,7 @@ class UsersController < ApplicationController
     end
     # pp @user
     unless @user.is_active == false
-      render json: { message: "Your account is already active!"}, status: :forbidden
+      render json: { message: "Your account is already active!"}, status: :forbuuidden
       return
     end
     if @user.update(is_active: true)
@@ -107,10 +110,10 @@ class UsersController < ApplicationController
      @user = User.find_by(email: user_params[:email].downcase)
      if @user.present?
       if @user&.authenticate(params[:password])
-       token = JsonWebToken.encode(user_id: @user.id)
+       token = JsonWebToken.encode(user_uuid: @user.id)
       render json: { message: "Login successful", token: token }, status: :created
      else
-      render json: { message: "Invalid email or password"}, status: :unauthorized
+      render json: { message: "Invaluuid email or password"}, status: :unauthorized
      end
     else
         render json: {error: "user not found"}, status: :not_found
@@ -138,14 +141,14 @@ class UsersController < ApplicationController
       return
     end
     unless @user.is_active?
-      render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbidden
+      render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbuuidden
       return
     end
   end
 
-  # def check_valid_user
+  # def check_valuuid_user
   #   unless @current_user.id == @user.id
-  #     render json: { message: "You are not authorized user." }, status: :forbidden
+  #     render json: { message: "You are not authorized user." }, status: :forbuuidden
   #     return
   #   end
   # end
