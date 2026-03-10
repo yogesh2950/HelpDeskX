@@ -7,8 +7,8 @@ if @tickets.present?
   json.tickets do
     # json.array! @tickets, partial: 'tickets/ticket', as: :ticket
     json.array! @tickets do |ticket|
-      # json.partial! 'tickets/ticket', locals: {ticket: ticket} 
-      json.partial! 'tickets/ticket', ticket: ticket 
+      json.partial! 'tickets/ticket', locals: {ticket: ticket} 
+      # json.partial! 'tickets/ticket', ticket: ticket 
       end
     end
 else
