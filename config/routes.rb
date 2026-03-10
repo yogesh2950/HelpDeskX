@@ -23,7 +23,7 @@ Rails.application.routes.draw do
   get "/users/specific/:id", to: "users#show"
 
   # Inactive user
-  patch "/users/deactive/:id", to: "users#destroy"
+  patch "/users/deactive/:id", to: "users#deactivate_user"
 
   patch "/assign-role/:id", to: "users#assign_role"
 

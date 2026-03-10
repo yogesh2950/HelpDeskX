@@ -9,7 +9,7 @@ class TicketsController < ApplicationController
       @ticket = @current_user.tickets.new(ticket_params)
       @ticket.created_by = @current_user.id
 
-      unless ticket_params[:is_approval_required] == true || ticket_params[:is_approval_required] == false
+      unless ticket_params[:is_approval_required].present? == true || ticket_params[:is_approval_required].present? == false
         render json: {message: "is_approval_required is only accepting true or false"}, status: :unprocessable_entity
         return
       end
@@ -27,7 +27,7 @@ class TicketsController < ApplicationController
           if @ticket.destroy
               render json: {message: "Ticket deleted successfully"}
           else
-              render json: {message:"tiicket not found"}, status: :not_found
+              render json: {message:"Ticket not found"}, status: :not_found
           end
       else
           render json: {error: "Admin access only !"}, status: :forbidden

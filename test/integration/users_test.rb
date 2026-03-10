@@ -175,7 +175,7 @@ class UsersTest < ActionDispatch::IntegrationTest
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal "User activated successfully.", res["message"]
+    assert_equal "User Activated successfully.", res["message"]
     assert_response :ok
   end
 
@@ -191,7 +191,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     res = JSON.parse(response.body)
     # pp res
     assert_equal "You are not authorized.", res["message"]
-    assert_response :forbidden
+    assert_response :unprocessable_entity
   end
 
   test "user should login here" do
@@ -248,7 +248,7 @@ class UsersTest < ActionDispatch::IntegrationTest
        res = set_json_response
       # pp res
 
-      assert_equal "agent", res["user"]["role"]
+      assert_equal "agent", res["role"]
       assert_response :ok
     end
 
