@@ -8,8 +8,15 @@ class TicketsController < ApplicationController
   def create
       @ticket = @current_user.tickets.new(ticket_params)
       @ticket.created_by = @current_user.id
+
+      unless ticket_params[:is_approval_required].present? == true || ticket_params[:is_approval_required].present? == false
+        render json: {message: "is_approval_required is only accepting true or false"}, status: :unprocessable_entity
+        return
+      end
+
       if @ticket.save
-          render json: {message: "ticket created", ticket: @ticket.as_json(except:[:priority, :is_assigned, :is_approval_required, :assigned_to])}, status: :created
+        render @ticket, status: :created
+          # render json: {message: "ticket created", ticket: @ticket.as_json(except:[:priority, :is_assigned, :is_approval_required, :assigned_to])}, status: :created
       else
           render json:{error: @ticket.errors.full_messages}, status: :unprocessable_entity
       end
@@ -20,7 +27,7 @@ class TicketsController < ApplicationController
           if @ticket.destroy
               render json: {message: "Ticket deleted successfully"}
           else
-              render json: {message:"tiicket not found"}, status: :not_found
+              render json: {message:"Ticket not found"}, status: :not_found
           end
       else
           render json: {error: "Admin access only !"}, status: :forbidden
@@ -38,7 +45,9 @@ class TicketsController < ApplicationController
     end
     # Sort by status
     @tickets = @tickets.by_status(show_params) if show_params[:status].present?
-    
+    @tickets = @tickets.by_order(show_params) if show_params[:sort].present?
+    @tickets = @tickets.order_by_priority(show_params) if show_params[:priority].present?
+
     # render json: {ticket_count: @tickets.count, ticket:@tickets}, status: :ok
   end
 
@@ -85,13 +94,13 @@ class TicketsController < ApplicationController
       end
       combined_params = permitted_params.merge(reject_message)
       if @ticket.update(combined_params)
-        render json: @ticket, status: :ok
+        render @ticket, status: :ok
       else
         render json: { message: @ticket.erros.full_messages }, status: :unprocessable_entity
       end 
     else
       if @ticket.update( permitted_params )
-        render json: @ticket, status: :ok
+        render @ticket, status: :ok
       else
         render json: { message: @ticket.errors.full_messages }, status: :unprocessable_entity
       end
@@ -124,7 +133,8 @@ class TicketsController < ApplicationController
     end
 
     if @ticket.update(assigned_to: @agent.id, is_assigned: true)
-      render json: {message: "Ticket is assigned", ticket: @ticket}, status: :ok
+      # render json: {message: "Ticket is assigned", ticket: @ticket}, status: :ok
+      render @ticket, status: :ok
     else
       render json: {message: @ticket.errors.full_messages}, status: :unprocessable_entity
     end
@@ -151,7 +161,7 @@ class TicketsController < ApplicationController
     # if approved or rejected
     if permitted_params[:status] == "approved"
       if @ticket.update( permitted_params )
-        render json: @ticket, status: :ok
+        render @ticket, status: :ok
       else
         render json: { message: @ticket.errors.full_messages }, status: :unprocessable_entity
       end
@@ -165,7 +175,7 @@ class TicketsController < ApplicationController
 
       combined_params = permitted_params.merge(reject_reason)
       if @ticket.update( combined_params )
-        render json: @ticket, status: :ok
+        render @ticket, status: :ok
       else
         render json: { message: @ticket.errors.full_messages }, status: :unprocessable_entity
       end
@@ -191,6 +201,6 @@ class TicketsController < ApplicationController
   end
 
   def show_params
-    params.permit(:status)
+    params.permit(:status, :sort, :priority)
   end
 end

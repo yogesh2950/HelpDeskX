@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_09_093101) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_10_123110) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -20,11 +20,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_09_093101) do
     t.datetime "created_at", null: false
     t.integer "created_by"
     t.string "description"
-    t.boolean "is_approval_required"
-    t.boolean "is_assigned"
+    t.boolean "is_approval_required", default: false
+    t.boolean "is_assigned", default: false
     t.integer "priority"
     t.text "rejection_message"
-    t.string "status"
+    t.string "status", default: "open"
     t.string "title"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
@@ -44,5 +44,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_09_093101) do
     t.string "role", default: "user"
     t.datetime "updated_at", null: false
     t.index ["id"], name: "index_users_on_id", unique: true
+    t.index ["city"], name: "index_users_on_city"
   end
 end
