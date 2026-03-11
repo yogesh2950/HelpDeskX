@@ -44,7 +44,20 @@ three:
   id: 3
   title: "User model issue"
   description: "Users model had issue fix it ASAP"
-  status: "awaiting_approval"
+  status: "open"
+  priority: 1
+  is_assigned: true
+  is_approval_required: true
+  user: user
+  user_id: 3
+  created_by: 3
+  assigned_to: 4
+
+four:
+  id: 4
+  title: "User model issue"
+  description: "Users model had issue fix it ASAP"
+  status: "resolved"
   priority: 1
   is_assigned: true
   is_approval_required: true

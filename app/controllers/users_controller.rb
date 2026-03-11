@@ -28,12 +28,11 @@ class UsersController < ApplicationController
   end
 
   def show
-    
     render @user, status: :ok 
   end
 
   def update
-    if @user.update(updated_user_params)
+    if @user.update(user_params)
       render @user, status: :ok
     else
       render json: {errors: @user.errors.full_messages}, status: :unprocessable_entity
@@ -92,24 +91,20 @@ class UsersController < ApplicationController
   def user_params
     params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city)
   end
-    
-    def updated_user_params
-      params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city)
-    end
-
+  
     def set_agent_params
         params.permit(:role)
     end
     
   def set_user
     # @user = User.find_by(id: params[:id])
-     @user = User.find_by!(id: params[:id])
+    @user = User.find_by(id: params[:id])
     unless @user.present?
       render json: { message: "User not found" }, status: :unprocessable_entity
       return
     end
     unless @user.is_active?
-      render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbuuidden
+      render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbidden
       return
     end
   end

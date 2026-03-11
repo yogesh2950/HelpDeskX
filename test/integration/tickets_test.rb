@@ -40,7 +40,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     res = set_json_response
     #  pp res
      assert_equal ["Title title cant statrt with the space and specia char",
-     "Description desription cant start with space or special char"], res["error"]
+     "Description desription cant start with space or special char"], res["message"]
     assert_response :unprocessable_entity
   end
 
@@ -58,7 +58,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     res = set_json_response
     #  pp res
     assert_equal ["Title title cant statrt with the space and specia char",
-    "Description desription cant start with space or special char"], res["error"]
+    "Description desription cant start with space or special char"], res["message"]
     assert_response :unprocessable_entity
   end
 
@@ -88,7 +88,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 3, res["total_count"]
+    assert_equal 4, res["total_count"]
     assert_response :ok
   end
   
@@ -179,13 +179,13 @@ class TicketsTest < ActionDispatch::IntegrationTest
   test "should update status of ticket if admin is logged_in" do
     patch "/tickets/1.json",
     params: {
-      status: "approved"
+      status: "awaiting_approval"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
 
     res = set_json_response
     # pp res
-    assert_equal "approved", res["ticket_status"]
+    assert_equal "awaiting_approval", res["ticket_status"]
     assert_response :ok
   end
 
@@ -286,7 +286,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
    
   test "Admin should approve ticket if it's on awaiting_approval" do
-    patch '/tickets/approver/3.json', 
+    patch '/tickets/approver/1.json', 
     params: {
       status: "approved"
     },
@@ -312,7 +312,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "Admin cannot reject ticket if reason is not mentioned" do
-    patch '/tickets/approver/3', 
+    patch '/tickets/approver/3.json', 
     params: {
       status: "rejected"
     },
@@ -331,8 +331,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
     },
     headers: { Authorization: "Bearer #{admin_token}"}
     res = set_json_response
-
-    patch "/tickets/3",
+    # pp res
+    patch "/tickets/3.json",
     params: {
       status: "in_progress"
     },
@@ -345,14 +345,14 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "Admin cannot update ticket status if it's closed" do
-    patch '/tickets/3.json', 
+    patch '/tickets/4.json', 
     params: {
       status: "closed"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
     res = set_json_response
-
-    patch "/tickets/3.json",
+    # pp res
+    patch "/tickets/4.json",
     params: {
       status: "in_progress"
     },
@@ -389,7 +389,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "User cannot update ticket if it's closed" do
-    patch "/tickets/1.json",
+    patch "/tickets/4.json",
     params: {
       status: "closed"
     },
@@ -397,7 +397,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     # res = set_json_response
     # pp res
 
-    patch "/tickets/1.json",
+    patch "/tickets/4.json",
     params: {
       title: "User had issues",
       description: "Fix it ASAP",

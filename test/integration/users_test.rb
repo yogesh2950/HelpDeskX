@@ -116,8 +116,8 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not view specific user if invalid_id" do
-    get "/users/specific/55", 
-    params: { "id": 55},
+    get "/users/specific/55.json", 
+    params: { },
     headers: { Authorization: "Bearer #{user_token}"}
 
     res = JSON.parse(response.body)
@@ -180,7 +180,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not reactivate specific user by id if_user?" do
-    delete "/users/3", 
+    patch "/users/3.json", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
     # pp JSON.parse(response.body) #user deactivated successfully
@@ -254,7 +254,7 @@ class UsersTest < ActionDispatch::IntegrationTest
 
 
   test "should not delete specific by invalid id" do
-    patch "/users/deactive/55", 
+    patch "/users/deactive/55.json", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}"}
 
