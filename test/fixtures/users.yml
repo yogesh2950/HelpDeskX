@@ -1,7 +1,7 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 user:
-  id: 3
+  id: df477eb8-fed4-40e2-869b-44d0f0c04362
   first_name: "sahil"
   last_name: "Jadhav"
   password_digest: "$2a$12$fCrCsNB6sYWuWAzKVLftLOI68/YHTfONd74APWF5oMeMrG0oX2zDK"
@@ -11,21 +11,23 @@ user:
   is_active: true
   role: "user"
   #Pass: Sahil@05
+  #3
 
 one:
-  id: 1
+  id: c38d82c0-eb6e-4388-ac73-7c57499e94b1
   first_name: "Yogesh"
   last_name: "Sutar"
   password_digest: "$2a$12$a06.Ak3WzgIGrfhnvPqVveGbXUPn6QZdRXOSZULVzgIqcYwWbr06m"
-  mobile_no: "9876543210"
+  mobile_no: "9876543211"
   city: "Pune"
   email: "yogesh@gmail.com"
   is_active: true
   role: "user"
   # pass: 12345678
+  #1
 
 two:
-  id: 2
+  id: cc5ace4d-7aae-48ab-9801-93cca051be88
   first_name: "Sagar"
   last_name: "Gaikwad"
   password_digest: "$2a$12$zkIyoRMvK1k6lG/uM7bxY.lus4SiFibNp77fOowUHzuJaTtqwL2qy"
@@ -36,9 +38,10 @@ two:
   role:
     "admin"
     #pass:Sagar@05
+    #2
 
 three:
-  id: 4
+  id: f5c2fb90-5ba7-43a4-82ed-ee75f4660c65
   first_name: "Suraj"
   last_name: "Pawar"
   #  pass:Suraj@05
@@ -48,9 +51,9 @@ three:
   email: "suraj@gmail.com"
   is_active: true
   role: "agent"
-
+    # 4
 four:
-  id: 5
+  id: 2b8f4955-05fa-4828-a158-de83787bd634
   first_name: "sagar"
   last_name: "Chavan"
   email: "sagar5@gmail.com"
@@ -59,3 +62,4 @@ four:
   city: "pune"
   is_active: true
   role: "user"
+  #5

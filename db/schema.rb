@@ -10,15 +10,15 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_09_093101) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_10_160423) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
 
   create_table "tickets", force: :cascade do |t|
-    t.integer "assigned_to"
+    t.uuid "assigned_to"
     t.datetime "created_at", null: false
-    t.integer "created_by"
+    t.uuid "created_by"
     t.string "description"
     t.boolean "is_approval_required"
     t.boolean "is_assigned"
@@ -27,8 +27,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_09_093101) do
     t.string "status"
     t.string "title"
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
-    t.index ["user_id"], name: "index_tickets_on_user_id"
+    t.uuid "user_id"
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -36,7 +35,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_09_093101) do
     t.datetime "created_at", null: false
     t.string "email"
     t.string "first_name", null: false
-    t.bigint "integer_id", default: -> { "nextval('users_id_seq'::regclass)" }, null: false
     t.boolean "is_active", default: true
     t.string "last_name", null: false
     t.string "mobile_no"

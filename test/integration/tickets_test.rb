@@ -38,7 +38,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
     #  pp res
-     assert_equal ["Title title cant statrt with the space and specia char",
+     assert_equal ["Title title cant start with the space and specia char",
      "Description desription cant start with space or special char"], res["error"]
     assert_response :unprocessable_entity
   end
@@ -56,7 +56,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
     #  pp res
-    assert_equal ["Title title cant statrt with the space and specia char",
+    assert_equal ["Title title cant start with the space and specia char",
     "Description desription cant start with space or special char"], res["error"]
     assert_response :unprocessable_entity
   end
@@ -73,7 +73,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     # pp response.body
 
     res = JSON.parse(response.body)
-    # pp res
+     pp res
     assert_response :ok
   end
 
@@ -106,14 +106,14 @@ class TicketsTest < ActionDispatch::IntegrationTest
     patch "/tickets/assign-agent",
     params: {
       ticket_id: 1,
-      agent_id: 4
+      agent_id: "f5c2fb90-5ba7-43a4-82ed-ee75f4660c65"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
 
     res = set_json_response
     # pp res
     assert_equal "Ticket is assigned", res["message"]
-    assert_equal 4, res["ticket"]["assigned_to"]
+    assert_equal "f5c2fb90-5ba7-43a4-82ed-ee75f4660c65", res["ticket"]["assigned_to"]
     assert_response :ok
   end
 
@@ -149,7 +149,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     patch "/tickets/assign-agent",
     params: {
       ticket_id: 5,
-      agent_id: 4
+      agent_id: "f5c2fb90-5ba7-43a4-82ed-ee75f4660c65"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
 
@@ -170,7 +170,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     res = set_json_response
     # pp res
-    assert_equal 3, res["user_id"]
+     assert_equal "df477eb8-fed4-40e2-869b-44d0f0c04362", res["user_id"]
     assert_equal "User had issues", res["title"]
     assert_equal "urgent", res["priority"]
     assert_response :ok

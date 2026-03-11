@@ -15,6 +15,29 @@ class TicketsController < ApplicationController
       end
   end
 
+
+  # def create
+  #   @ticket = TicketCreator.new(ticket_params).call(@current_user)
+
+  #   if  @ticket[:success]
+  #     pp @ticket
+  #    render  @ticket[:ticket], status: :created
+  #   else
+  #    render json: {errors: "here cant we create "}, status: :unprocessable_entity
+  #   end
+  # end
+
+
+  # def destroy
+  #   @ticket = TicketCreator.new(ticket_params).deleteticket(@current_user)
+
+  #   if @ticket[:success]
+  #     render {message: "ticket deleted successfully"}, status: : ok
+  #   else
+  #     render json: { errors: "somthing went wrong "}
+  #   end
+  # end
+
   def  destroy
       if @current_user.admin?
           if @ticket.destroy
@@ -25,7 +48,6 @@ class TicketsController < ApplicationController
       else
           render json: {error: "Admin access only !"}, status: :forbidden
       end
-
   end
 
   def index

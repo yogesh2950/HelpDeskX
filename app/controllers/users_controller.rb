@@ -63,7 +63,7 @@ class UsersController < ApplicationController
   end
 
   def destroy
-    # pp @user
+    #  pp @user
     if @user.admin?
       render json: { message: "Cannot deactivate admin account" }, status: :forbidden
       return
@@ -133,13 +133,13 @@ class UsersController < ApplicationController
     
   def set_user
     # @user = User.find_by(id: params[:id])
-     @user = User.find_by!(id: params[:id])
+     @user = User.find_by(id: params[:id])
     unless @user.present?
       render json: { message: "User not found" }, status: :unprocessable_entity
       return
     end
     unless @user.is_active?
-      render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbuuidden
+      render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbidden
       return
     end
   end

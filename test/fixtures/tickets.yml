@@ -17,8 +17,8 @@ one:
   priority: 1
   is_assigned: false
   is_approval_required: false
-  user_id: 3
-  created_by: 3
+  user_id: df477eb8-fed4-40e2-869b-44d0f0c04362
+  created_by: df477eb8-fed4-40e2-869b-44d0f0c04362
 
 two:
   id: 2
@@ -29,9 +29,9 @@ two:
   is_assigned: true
   is_approval_required: false
   user: user
-  user_id: 3
-  created_by: 3
-  assigned_to: 4
+  user_id: df477eb8-fed4-40e2-869b-44d0f0c04362
+  created_by: df477eb8-fed4-40e2-869b-44d0f0c04362
+  assigned_to: f5c2fb90-5ba7-43a4-82ed-ee75f4660c65
 
   # ticket:
   #    id: 1
@@ -49,6 +49,6 @@ three:
   is_assigned: true
   is_approval_required: true
   user: user
-  user_id: 3
-  created_by: 3
-  assigned_to: 4
+  user_id: df477eb8-fed4-40e2-869b-44d0f0c04362
+  created_by: df477eb8-fed4-40e2-869b-44d0f0c04362
+  assigned_to: f5c2fb90-5ba7-43a4-82ed-ee75f4660c65
