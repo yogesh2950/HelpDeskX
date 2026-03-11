@@ -44,6 +44,24 @@ class Ticket < ApplicationRecord
     self.description = description&.strip
     self.status = status&.strip
   end
+  
+  def valid_status_change?(new_status)
+    case status
+    when "open"
+      ["awaiting_approval", "rejected"].include?(new_status)
+    when "awaiting_approval"
+      ["approved", "rejected"].include?(new_status)
+    when "approved"
+      ["in_progress", "rejected"].include?(new_status)
+    when "in_progress"
+      ["resolved", "rejected"].include?(new_status)
+    when "resolved"
+      ["closed", "rejected"].include?(new_status)
+    else
+      false
+    end
+  end
+
 
   # def valid_status_change?(new_status)
   #   case status
@@ -69,7 +87,6 @@ class Ticket < ApplicationRecord
       self.status = "awaiting_approval"
     end
   end
-
 
   # def check_approval
   # #   if self.is_approval_required === true
