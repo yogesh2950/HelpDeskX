@@ -9,8 +9,13 @@ class TicketsController < ApplicationController
       @ticket = @current_user.tickets.new(ticket_params)
       @ticket.created_by = @current_user.id
 
-      unless ticket_params[:is_approval_required].present? == true || ticket_params[:is_approval_required].present? == false
-        render json: {message: "is_approval_required is only accepting true or false"}, status: :unprocessable_entity
+      # unless ticket_params[:is_approval_required].present? == true || ticket_params[:is_approval_required].present? == false
+      #   render json: {message: "is_approval_required is only accepting true or false"}, status: :unprocessable_entity
+      #   return
+      # end
+
+      unless [true, false].include?(ticket_params[:is_approval_required])
+        render json: { message: "is_approval_required must be true or false" }, status: :unprocessable_entity
         return
       end
 
@@ -77,6 +82,11 @@ class TicketsController < ApplicationController
 
     unless @ticket[:status] != "closed"
       render json: { message: "Ticket is closed! so can't update" }, status: :unprocessable_entity
+      return
+    end
+
+    unless @ticket.valid_status_change?(permitted_params[:status])
+      render json: { message: "Invalid status transition" }
       return
     end
       
