@@ -110,6 +110,7 @@ GEM
     ffi (1.17.3-x64-mingw-ucrt)
     ffi (1.17.3-x86_64-linux-gnu)
     ffi (1.17.3-x86_64-linux-musl)
+    fiddle (1.1.8)
     fugit (1.12.1)
       et-orbi (~> 1.4)
       raabro (~> 1.4)
@@ -360,6 +361,7 @@ DEPENDENCIES
   brakeman
   bundler-audit
   debug
+  fiddle
   image_processing (~> 1.2)
   jbuilder
   jwt

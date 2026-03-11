@@ -13,7 +13,7 @@ gem "pg", "~> 1.1"
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
 gem "jwt"
-# gem "fiddle"
+ gem "fiddle"
 gem "jbuilder"
 gem 'pry'
 
@@ -23,7 +23,7 @@ gem "tzinfo-data", platforms: %i[ windows jruby ]
 # Use the database-backed adapters for Rails.cache, Active Job, and Action Cable
 gem "solid_cache"
 gem "solid_queue"
-gem "solid_cable"
+gem "solid_cable"    
 
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false

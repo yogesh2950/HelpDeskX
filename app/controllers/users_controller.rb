@@ -28,6 +28,7 @@ class UsersController < ApplicationController
   end
 
   def show
+    
     render @user, status: :ok 
   end
 
@@ -79,7 +80,7 @@ class UsersController < ApplicationController
        token = JsonWebToken.encode(user_id: @user.id)
       render json: { message: "Login successful", token: token }, status: :created
      else
-      render json: { message: "Invalid email or password"}, status: :unauthorized
+      render json: { message: "Invaluuid email or password"}, status: :unauthorized
      end
     else
         render json: {error: "user not found"}, status: :not_found
@@ -101,13 +102,14 @@ class UsersController < ApplicationController
     end
     
   def set_user
-    @user = User.find_by(id: params[:id])
+    # @user = User.find_by(id: params[:id])
+     @user = User.find_by!(id: params[:id])
     unless @user.present?
       render json: { message: "User not found" }, status: :unprocessable_entity
       return
     end
     unless @user.is_active?
-      render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbidden
+      render json: { message: "Your account has been deactivated. Please contact admin."}, status: :forbuuidden
       return
     end
   end
