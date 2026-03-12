@@ -15,7 +15,7 @@ class CreateUser
   end
 
   def deactivate(user)
-    if user.role == "admin"
+    if is_admin(user)
       return { success: false, message: "Cannot deactivate admin account" }
     end
     if user.update(is_active: false)
@@ -27,7 +27,7 @@ class CreateUser
 
   def activate(current_user, active_params)
     # pp current_user
-    unless current_user.role == "admin"
+    unless is_admin(current_user)
       return {success: false, message: "You are not authorized."}
     end
     user = User.find_by(id: active_params[:id])
@@ -45,7 +45,7 @@ class CreateUser
   end
 
   def is_admin(user)
-    if user.role == admin
+    if user.role == "admin"
       return true
     else 
       return false
@@ -53,7 +53,7 @@ class CreateUser
   end
 
   def is_agent(user)
-    if user.role == agent
+    if user.role == "agent"
       return true
     else
       return false
@@ -61,7 +61,7 @@ class CreateUser
   end
 
   def is_user(user)
-    if user.role == user
+    if user.role == "user"
       return true
     else 
       return false

@@ -4,18 +4,25 @@ class TicketCreator
     @current_user = current_user
   end
 
-  def call(ticket_params)
-    ticket = @current_user.tickets.new(ticket_params)
-    ticket.created_by = @current_user.id
+  def call() 
+  end
 
-    unless ticket_params[:is_approval_required].present? == true || ticket_params[:is_approval_required].present? == false
-      return { success: false, message: "is_approval_required must be true or false" }
-    end
+  def create_ticket(ticket_params)
+    if @current_user.role == "user"
+      ticket = @current_user.tickets.new(ticket_params)
+      ticket.created_by = @current_user.id
 
-    if ticket.save
-      { success: true, ticket: ticket }
+      unless ticket_params[:is_approval_required].present? == true || ticket_params[:is_approval_required].present? == false
+        return { success: false, message: "is_approval_required must be true or false" }
+      end
+
+      if ticket.save
+        { success: true, ticket: ticket }
+      else
+        { success: false, ticket: ticket }
+      end
     else
-      { success: false, ticket: ticket }
+      { success: false, message: "Only user can create tickets!" }
     end
   end
   

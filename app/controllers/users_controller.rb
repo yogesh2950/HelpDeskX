@@ -5,9 +5,10 @@ class UsersController < ApplicationController
 
   def index
     if @current_user.admin?
-    @users = User.all
+      @users = User.all
     else
-    render json: {message: "You are not authorized User!" }, status: :unauthorized
+      @users = @current_user
+      render @users, status: :ok
     end
     #  Search_filter
     # @users = User.where(city: search_params[:city])

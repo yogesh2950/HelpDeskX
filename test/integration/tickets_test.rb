@@ -13,7 +13,6 @@ class TicketsTest < ActionDispatch::IntegrationTest
       description: "screen is not working",
       status: "open",
       priority: "high"
-
     },
 
     headers: { Authorization: "Bearer #{user_token}"}
@@ -26,10 +25,10 @@ class TicketsTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
 
-   test "should not start title and descriptin with space"  do
-    post '/tickets', 
+   test "should not start title and description with space"  do
+    post '/tickets.json', 
     params: {
-      title: " screen",
+      title: " @screen",
       description: " screen is not working",
       status: "open",
       priority: "high"
@@ -39,12 +38,11 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
     #  pp res
-     assert_equal ["Title title cant statrt with the space and specia char",
-     "Description desription cant start with space or special char"], res["message"]
+     assert_equal ["Title can't start with the special char"], res["message"]
     assert_response :unprocessable_entity
   end
 
-  test "should not start title & descriptin with  special characters"  do
+  test "should not start title & description with  special characters"  do
     post '/tickets', 
     params: {
       title: "@screen",
@@ -57,28 +55,25 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
     #  pp res
-    assert_equal ["Title title cant statrt with the space and specia char",
-    "Description desription cant start with space or special char"], res["message"]
+    assert_equal ["Title can't start with the special char",
+    "Description can't start with the special char"], res["message"]
     assert_response :unprocessable_entity
   end
-
-
-
 
   test "should get all tickets created if admin logged in" do
     get "/tickets.json", 
     params: {
-
     }, 
     headers: { Authorization: "Bearer #{admin_token}"}
     # pp response.body
 
     res = JSON.parse(response.body)
     # pp res
+    assert_equal 5, res["total_count"]
     assert_response :ok
   end
 
-  test "should get all his created tickets created if user logged in" do
+  test "should get all his created tickets if user logged in" do
     get "/tickets.json", 
     params: {
 
@@ -100,6 +95,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     # pp response.body
     res = JSON.parse(response.body)
     # pp res
+    assert_equal 4, res["total_count"]
     assert_response :ok
   end
   
@@ -146,9 +142,9 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "should not assign ticket to agents if ticket is invalid" do
-    patch "/tickets/assign-agent",
+    patch "/tickets/assign-agent.json",
     params: {
-      ticket_id: 5,
+      ticket_id: 6,
       agent_id: 4
     },
     headers: { Authorization: "Bearer #{admin_token}"}
@@ -162,7 +158,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   test "should update ticket" do
     patch "/tickets/1.json",
     params: {
-      title: "User had issues",
+      title: "  User had issues",
       description: "Fix it ASAP",
       priority: "urgent"
     },
@@ -199,7 +195,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     # pp response.body
     res = JSON.parse(response.body)
     # res = set_json_response
-    pp res
+    # pp res
     assert_equal "open", res["ticket_status"]
     assert_response :ok
   end
@@ -213,8 +209,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "user should  not get the ticket by user_id" do
-    get "/tickets/5",
+  test "user should not get the ticket by invalid user_id" do
+    get "/tickets/55",
     headers: { Authorization: "Bearer #{user_token}"}
     res =set_json_response
     # pp res
@@ -230,14 +226,14 @@ class TicketsTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-    test "user should  not  found ticket by ticket-id" do
-     delete "/tickets/5",
-     headers: { Authorization: "Bearer #{user_token}"}
-     res =set_json_response
+  test "should not delete ticket if invalid ticket_id" do
+    delete "/tickets/6",
+    headers: { Authorization: "Bearer #{admin_token}"}
+    res =set_json_response
     #  pp res
-     assert_equal "Ticket not found", res["error"]
-     assert_response :not_found
-    end
+    assert_equal "Ticket not found!", res["message"]
+    assert_response :unprocessable_entity
+  end
 
   test "can reject status of ticket if admin is logged_in" do
     patch "/tickets/1.json",
@@ -410,4 +406,199 @@ class TicketsTest < ActionDispatch::IntegrationTest
     assert_equal "Ticket is closed! so can't update", res["message"]
     assert_response :unprocessable_entity
   end
+
+  test "User should not approve ticket if it's on awaiting_approval" do
+    patch '/tickets/approver/1.json', 
+    params: {
+      status: "approved"
+    },
+    headers: { Authorization: "Bearer #{user_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "You are not authorized!", res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "Agent should not approve ticket if it's on awaiting_approval" do
+    patch '/tickets/approver/1.json', 
+    params: {
+      status: "approved"
+    },
+    headers: { Authorization: "Bearer #{agent_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "You are not authorized!", res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "Admin should not approve invalid ticket" do
+    patch '/tickets/approver/55.json', 
+    params: {
+      status: "approved"
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "Ticket Not Found", res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "Admin should change status to in_progress ticket" do
+    patch '/tickets/approver/1.json', 
+    params: {
+      status: "in_progress"
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "Invalid Status", res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "should not create ticket if required parameters are missing" do
+    post '/tickets.json', 
+    params: {
+      title: "Tickets model had issues",
+      # description: "Validations are not working",
+      # status: "open",
+      priority: "high"
+    },
+    headers: { Authorization: "Bearer #{user_token}"}
+    
+    res = set_json_response
+    #  pp res
+    assert_equal ["Description can't be blank", "Description can't start with the special char"], res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "should not create ticket if admin is logged_in" do
+    post '/tickets.json', 
+    params: {
+      title: "Tickets model had issues",
+      description: "Validations are not working",
+      # status: "open",
+      priority: "high"
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+    
+    res = set_json_response
+    # pp res
+    assert_equal "Only user can create tickets!", res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "should not create ticket if priority is not mentioned from list" do
+    post '/tickets.json', 
+    params: {
+      title: "Tickets model had issues",
+      description: "Validations are not working",
+      # status: "open",
+      priority: "critical"
+    },
+    headers: { Authorization: "Bearer #{user_token}"}
+    
+    res = set_json_response
+    # pp res
+    assert_equal ["Priority is not included in the list"], res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "should create ticket with stripping params" do
+    post '/tickets.json', 
+    params: {
+      title: "    Tickets model had issues   ",
+      description: "  Validations are not working   ",
+      # status: "open",
+      priority: "high"
+    },
+    headers: { Authorization: "Bearer #{user_token}"}
+    
+    res = set_json_response
+    # pp res
+    assert_equal "Tickets model had issues", res["ticket_title"]
+    assert_response :created
+  end
+
+  test "should not create ticket if token is missing" do
+    post '/tickets.json', 
+    params: {
+      title: "Tickets model had issues",
+      description: "Validations are not working",
+      # status: "open",
+      priority: "critical"
+    },
+    headers: {}
+    
+    res = set_json_response
+    # pp res
+    assert_equal "Invalid token", res["message"]
+    assert_response :unauthorized
+  end 
+  
+  test "user should not delete the ticket" do
+    delete "/tickets/1",
+    headers: { Authorization: "Bearer #{user_token}"}
+    res =set_json_response
+    # pp res
+    assert_equal "Admin access only !", res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "agent should not delete the ticket" do
+    delete "/tickets/1",
+    headers: { Authorization: "Bearer #{agent_token}"}
+    res =set_json_response
+    # pp res
+    assert_equal "Admin access only !", res["message"]
+    assert_response :unprocessable_entity
+  end 
+  
+  test "should not assign ticket to user" do
+    patch "/tickets/assign-agent.json",
+    params: {
+      ticket_id: 1,
+      agent_id: 3
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+
+    res = set_json_response
+    # pp res
+    assert_equal "Only agents are require!", res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "should not get all tickets created if token is missing" do
+    get "/tickets.json", 
+    params: {},
+    headers: { }
+
+    # pp response.body
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal "Invalid token", res["message"]
+    assert_response :unauthorized
+  end
+
+  test "user should not get the ticket which is not created by him" do
+    get "/tickets/5.json",
+    headers: { Authorization: "Bearer #{user_token}"}
+    res = set_json_response
+    # pp res
+    assert_equal "Ticket not found", res["error"]
+     assert_response :not_found
+  end
+
+  test "should get all tickets created sort by statusS if admin logged in" do
+    get "/tickets.json?status=open", 
+    params: {
+    }, 
+    headers: { Authorization: "Bearer #{admin_token}"}
+    # pp response.body
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal 3, res["total_count"]
+    assert_response :ok
+  end
+
 end

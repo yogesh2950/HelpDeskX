@@ -1,12 +1,12 @@
 class TicketsController < ApplicationController
-  before_action :set_ticket, only: [:show, :destroy]
+  before_action :set_ticket, only: [:show]
      
     def show
-        render @ticket, status: :ok
+      render @ticket, status: :ok
     end
 
   def create
-    result = TicketCreator.new(@current_user).call(ticket_params)
+    result = TicketCreator.new(@current_user).create_ticket(ticket_params)
     if result[:success]
       @ticket = result[:ticket]
       render @ticket, status: :created
@@ -151,7 +151,7 @@ class TicketsController < ApplicationController
   private
 
   def set_ticket
-    @ticket = Ticket.find_by(id: params[:id])
+    @ticket = @current_user.tickets.find_by(id: params[:id])
     return if @ticket
       render json: { error: "Ticket not found" }, status: :not_found
   end

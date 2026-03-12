@@ -1,7 +1,7 @@
 class User < ApplicationRecord
   has_secure_password
   before_validation :downcase_email
-  before_save :strip_params
+  before_validation :strip_params
   has_many :tickets
 
 
@@ -18,7 +18,7 @@ class User < ApplicationRecord
   validates :mobile_no, presence: true, length: { is: 10 }, numericality: true
   validates :email, presence: true, uniqueness: true, format: { with: /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2,})\z/i }, on: :create
 
-  validates :password, length: { minimum: 8 }, presence: true
+  validates :password, length: { minimum: 8 }, presence: true, on: :create
   validates :city, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }
 
   def downcase_email
@@ -28,7 +28,7 @@ class User < ApplicationRecord
   def strip_params
     self.first_name = first_name&.strip
     self.last_name = last_name&.strip
-    self.email = email&.strip
+    self.email = email.strip
     self.mobile_no = mobile_no&.strip
     self.city = city&.strip
   end

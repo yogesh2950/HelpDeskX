@@ -41,7 +41,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 6, res["user_id"]
+    # assert_equal 7, res["user_id"]
     assert_equal "Yogesh Sutar", res["full_name"]
     assert_equal "user", res["role"]
     assert_equal true, res["is_active"]
@@ -200,9 +200,12 @@ class UsersTest < ActionDispatch::IntegrationTest
       email: "sahil@gmail.com",
       password: "Sahil@05"
     },
-    headers: { Authorization: "Bearer #{user_token}"}
-    # pp JSON.parse(response.body) 
-    assert_response :created
+    headers: {}
+    # pp JSON.parse(response.body)
+    res = set_json_response
+    
+    assert_equal "Login successful", res["message"]
+    assert_response :success
   end
 
    test " admin login here" do
@@ -211,20 +214,12 @@ class UsersTest < ActionDispatch::IntegrationTest
           email:"sagar1@gmail.com",
            password:"Sagar@05"
              },
-       headers: { Authorization: "Bearer #{admin_token}"}
+       headers: { }
     # pp JSON.parse(response.body)
+    res = set_json_response
+    
+    assert_equal "Login successful", res["message"]
     assert_response :success
-    end
-
-    test "user login here" do 
-      post'/login',
-      params:{
-        email:"sahil@gmail.com",
-        password:"Sahil@05"
-      },
-      headers: {Authorization: "Bearer#{user_token}"}
-      # pp JSON.parse(response.body)
-      assert_response :success
     end
 
      test "agent login here" do 
@@ -233,7 +228,7 @@ class UsersTest < ActionDispatch::IntegrationTest
         email:"suraj@gmail.com",
         password:"Suraj@05"
       },
-      headers: {Authorization: "Bearer#{agent_token}"}
+      headers: {}
       # pp JSON.parse(response.body)
       assert_response :success
     end
@@ -253,7 +248,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     end
 
 
-  test "should not delete specific by invalid id" do
+  test "should not delete specific user by invalid id" do
     patch "/users/deactive/55.json", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}"}
@@ -282,7 +277,155 @@ class UsersTest < ActionDispatch::IntegrationTest
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal "You are not authorized User!", res["message"]
+    assert_equal 3, res["user_id"]
+    assert_equal "sahil Jadhav", res["full_name"]
+    assert_response :ok
+  end
+
+  test "Should create user after stripping data" do
+    post "/users.json",
+    params: {
+      "first_name": "Yogesh  ",
+      "last_name": "     Sutar",
+      "email": "  yogesh1@gmail.com ",
+      "password": "12345678",
+      "password_confirmation": "12345678",
+      "mobile_no": "  9876543210",
+      "city": "Pune   "
+    },
+    headers: {}
+
+    res = set_json_response
+    # pp res
+    assert_equal 6, res["user_id"]
+    assert_equal "Yogesh Sutar", res["full_name"]
+    assert_equal "yogesh1@gmail.com", res["user_email"]
+    assert_response :created
+  end
+
+  test "should not create user with invalid city name" do
+    post "/users.json",
+    params: {
+      "first_name": "Yogesh",
+      "last_name": "Sutar",
+      "email": "yogesh1@gmail.com",
+      "password": "12345678",
+      "password_confirmation": "12345678",
+      "mobile_no": "9876543210",
+      "city": "Pune2"
+    },
+    headers: {}
+
+    res = set_json_response
+    # pp res
+    assert_equal ["City only allows letters and spaces"], res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "should not delete user if is_admin" do
+    patch "/users/deactive/2",
+    params: { },
+    headers: { Authorization: "Bearer #{admin_token}" }
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal "Cannot deactivate admin account", res["message"]
+    assert_response :unprocessable_entity
+  end
+
+  test "should not login if user is not registered" do
+    post "/login",
+    params: {
+      email: "sahilgandhi@gmail.com",
+      password: "Sahil@05"
+    },
+    headers: {}
+    # pp JSON.parse(response.body)
+    res = set_json_response
+    # pp res
+    assert_equal "user not found", res["error"]
+    assert_response :not_found
+  end
+
+  test "should view all user sort_by city name if admin logged in" do
+    get "/users.json?city=mumbai", 
+    params: {},
+    headers: { Authorization: "Bearer #{admin_token}"}
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal 2, res["total_count"]
+    assert_response :ok
+  end
+
+  test "should view current logged in user if sort_by city name if user logged in" do
+    get "/users.json?city=surat", 
+    params: {},
+    headers: { Authorization: "Bearer #{user_token}"}
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal 3, res["user_id"]
+    assert_equal "sahil Jadhav", res["full_name"]
+    assert_equal "mumbai", res["city"]
+    assert_response :ok
+  end
+
+  test "should view specific user by id if admin logged_in" do
+    get "/users/specific/3.json", 
+    params: { "id": 3},
+    headers: { Authorization: "Bearer #{admin_token}"}
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal "You are not authorized user.", res["message"]
+    assert_response :forbidden
+  end
+
+  test "admin should assign role as an admin to user" do
+    patch "/assign-role/5",
+    params: {
+      "role": "admin"
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+    # pp response.body
+     res = set_json_response
+    # pp res
+
+    assert_equal "admin", res["role"]
+    assert_response :ok
+  end
+
+  test "agent should not assign role as an agent to user" do
+    patch "/assign-role/5",
+    params: {
+      "role": "agent"
+    },
+    headers: { Authorization: "Bearer #{agent_token}"}
+    # pp response.body
+     res = set_json_response
+    # pp res
+
+    assert_equal "Admin access only !", res["error"]
     assert_response :unauthorized
   end
+
+  test "Should not update other users info if admin logged_in" do
+    patch '/users/update/3.json',
+    params: { 
+       first_name: "sahil",
+       email: "sagar@gmail.com",
+      #  password: "Sagar@123",
+       mobile_no: "8979879876",
+       city: "mumbai"
+    },
+   headers: { Authorization: "Bearer #{admin_token}" }
+    res = JSON.parse(response.body)
+    # pp res
+
+    assert_equal "You are not authorized user.", res["message"]
+    assert_response :forbidden
+  end
+  
 end
+

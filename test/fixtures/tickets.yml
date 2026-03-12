@@ -13,7 +13,7 @@ one:
   id: 1
   title: screen
   description: screen is not working
-  status: open
+  status: "open"
   priority: 1
   is_assigned: false
   is_approval_required: false
@@ -64,4 +64,17 @@ four:
   user: user
   user_id: 3
   created_by: 3
+  assigned_to: 4
+
+five:
+  id: 5
+  title: "User model issue"
+  description: "Users model had issue fix it ASAP"
+  status: "resolved"
+  priority: 1
+  is_assigned: true
+  is_approval_required: true
+  user: user
+  user_id: 6
+  created_by: 6
   assigned_to: 4
