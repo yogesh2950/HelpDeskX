@@ -41,6 +41,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_10_160423) do
     t.string "password_digest"
     t.string "role", default: "user"
     t.datetime "updated_at", null: false
+    t.index ["city"], name: "index_users_on_city"
     t.index ["id"], name: "index_users_on_id", unique: true
   end
 end

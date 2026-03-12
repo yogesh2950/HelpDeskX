@@ -8,3 +8,4 @@ json.ticket_status ticket.status
 json.is_approval_needed ticket.is_approval_required
 json.priority ticket.priority
 json.assigned_to ticket.assigned_to
+json.rejection_message ticket.rejection_message

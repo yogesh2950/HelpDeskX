@@ -17,6 +17,8 @@ default: &default
   encoding: unicode
   # For details on connection pooling, see Rails configuration guide
   # https://guides.rubyonrails.org/configuring.html#database-pooling
+#   username: postgres
+#   password: 1234
   username: postgres
   password: 1234
   host: 127.0.0.1
@@ -92,7 +94,7 @@ production:
   primary: &primary_production
     <<: *default
     database: help_desk_x_production
-    username: help_desk_x
+    username: help_desk
     password: <%= ENV["HELP_DESK_X_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
