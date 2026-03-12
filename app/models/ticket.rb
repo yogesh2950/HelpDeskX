@@ -1,7 +1,7 @@
 class Ticket < ApplicationRecord
   belongs_to :user
   before_create :approval_request
-  after_validation :strip_params
+  before_validation :strip_params
 
   enum :status, { 
     open: "open", 
@@ -23,8 +23,9 @@ class Ticket < ApplicationRecord
   validates :title, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "title cant statrt with the space and specia char"}, length: { maximum: 30}, on: :create
   validates :description, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "desription cant start with space or special char"}, length: {maximum: 50}, on: :create
   validates :priority, presence: true
-
-  # validates :is_approval_required, inclusion: { in: [true, false] }
+  validates :rejection_message, presence: true, if: :rejected?
+  validates :is_approval_required, inclusion: { in: [true, false] }
+  
   # validates :is_assigned, inclusion: {in: [true, false]}
   # validate :check_approval
 
@@ -42,7 +43,7 @@ class Ticket < ApplicationRecord
     self.title = title&.strip
     # &. =>  Safe Navigation Operator
     self.description = description&.strip
-    self.status = status&.strip
+    # self.status = status&.strip
   end
   
   def valid_status_change?(new_status)
