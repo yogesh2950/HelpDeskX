@@ -192,14 +192,14 @@ class TicketsTest < ActionDispatch::IntegrationTest
   test "should not update status of ticket if user is logged_in" do
     patch "/tickets/1.json",
     params: {
-      status: "approved"
+      status: "awaiting_approval"
     },
     headers: { Authorization: "Bearer #{user_token}"}
 
     # pp response.body
     res = JSON.parse(response.body)
     # res = set_json_response
-    # pp res
+    pp res
     assert_equal "open", res["ticket_status"]
     assert_response :ok
   end

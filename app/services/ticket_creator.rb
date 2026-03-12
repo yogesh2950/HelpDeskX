@@ -9,8 +9,7 @@ class TicketCreator
     ticket.created_by = @current_user.id
 
     unless ticket_params[:is_approval_required].present? == true || ticket_params[:is_approval_required].present? == false
-      render json: {message: "is_approval_required is only accepting true or false"}, status: :unprocessable_entity
-      return
+      return { success: false, message: "is_approval_required must be true or false" }
     end
 
     if ticket.save
@@ -27,11 +26,12 @@ class TicketCreator
       ticket = Ticket.find_by(id: ticket_id)
       # pp ticket
       # permitted_params = update_user_params[:status]
-      
+      permitted_params = update_user_params.slice(:status)
       # permitted_params = update_user_params(:status)
     when "agent"
-      ticket = @current_user.tickets.find_by(id: ticket_id)
-      permitted_params = update_user_params[:status]
+      ticket = Ticket.find_by(id: ticket_id, assigned_to: @current_user.id)
+      # permitted_params = update_user_params[:status]
+      permitted_params = update_user_params.slice(:status)
     when "user"
       ticket = Ticket.find_by(id: ticket_id, created_by: @current_user.id)
       # pp ticket
@@ -39,6 +39,7 @@ class TicketCreator
       # pp "======"
       # permitted_params = update_user_params[:title, :description, :priority]
       # pp permitted_params
+      permitted_params = update_user_params.slice(:title, :description, :priority)
     end
 
     unless ticket.present?
@@ -65,20 +66,22 @@ class TicketCreator
     end
 
     # If rejected need to specify reason for rejection
-    if update_user_params[:status] == "rejected"
+    if permitted_params[:status] == "rejected"
       # reject_message = update_user_params[:rejection_message]
       # pp update_user_params
       unless update_user_params[:rejection_message].present?
         return { success: false, message: "Reason for rejection is needed!" }
       end
+      permitted_params[:rejection_message] = update_user_params[:rejection_message]
+
       # combined_params = permitted_params.merge(reject_message)
-      if ticket.update(update_user_params)
+      if ticket.update(permitted_params)
         return { success: true, ticket: ticket }
       else
         return { success: false, ticket: ticket}
       end 
     else
-      if ticket.update( update_user_params )
+      if ticket.update(permitted_params)
         return { success: true, ticket: ticket }
       else
         return { success: false, ticket: ticket}
@@ -89,6 +92,9 @@ class TicketCreator
 
   def delete_ticket(ticket_id)
     ticket = Ticket.find_by(id: ticket_id)
+    unless ticket.present?
+      return { success: false, message: "Ticket not found!" }
+    end
     if @current_user.role == "admin"
       if ticket.destroy
         return { success: true, message: "Ticket deleted successfully" }
@@ -115,7 +121,7 @@ class TicketCreator
     unless agent.present?
       return { success: false, message: "Agent not found!" }
     end
-    unless agent.role == "agent"
+    unless agent.agent?
       return { success: false, message: "Only agents are require!" }
     end
     if ticket.update(assigned_to: agent.id, is_assigned: true)
