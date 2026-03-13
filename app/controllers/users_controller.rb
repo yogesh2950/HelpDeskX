@@ -4,18 +4,19 @@ class UsersController < ApplicationController
   skip_before_action :authorize_request, only: [:create, :login] 
 
   def index
-    if @current_user.admin?
+    if @current_user.role == "admin"
       @users = User.all
     else
       @users = @current_user
       render @users, status: :ok
+      return
     end
     #  Search_filter
     # @users = User.where(city: search_params[:city])
     # @users = User.where("Lower(city) = ?", search_params[:city].downcase)
-    # @users = User.where('city ILIKE ?', search_params[:city]) if search_params[:city].present?
-    @users = User.where(city: search_params[:city]) if search_params[:city].present?
-    @users  = User.where('mobile_no ILIKE ?', search_params[:mobile_no]) if search_params[:mobile_no].present?
+    @users = @users.where('city ILIKE ?', search_params[:city]) if search_params[:city].present?
+    # @users = User.where(city: search_params[:city]) if search_params[:city].present?
+    @users  = @users.where('mobile_no ILIKE ?', search_params[:mobile_no]) if search_params[:mobile_no].present?
   end
   
   def create
@@ -45,7 +46,7 @@ class UsersController < ApplicationController
         @user = User.find_by(id: params[:id])
         
         if @user.update(set_agent_params)
-            render json: @user, status: :ok
+            render @user, status: :ok
         else
             render json: {message: @user.errors.full_messages}, status: :unprocessable_entity
         end
@@ -80,7 +81,7 @@ class UsersController < ApplicationController
        token = JsonWebToken.encode(user_id: @user.id)
       render json: { message: "Login successful", token: token }, status: :created
      else
-      render json: { message: "Invaluuid email or password"}, status: :unauthorized
+      render json: { message: "Invalid email or password"}, status: :unauthorized
      end
     else
         render json: {error: "user not found"}, status: :not_found

@@ -176,11 +176,11 @@ class TicketCreator
   def self.valid_status_change?(ticket, new_status)
     case ticket.status
     when "open"
-      ["awaiting_approval", "rejected"].include?(new_status)
+      ["awaiting_approval", "in_progress", "rejected"].include?(new_status)
     when "awaiting_approval"
       ["approved", "rejected"].include?(new_status)
     when "approved"
-      ["in_progress", "rejected"].include?(new_status)
+      ["in_progress"].include?(new_status)
     when "in_progress"
       ["resolved", "rejected"].include?(new_status)
     when "resolved"

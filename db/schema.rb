@@ -15,10 +15,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_10_123110) do
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
 
-  create_table "tickets", force: :cascade do |t|
-    t.integer "assigned_to"
+  create_table "tickets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "assigned_to"
     t.datetime "created_at", null: false
-    t.integer "created_by"
+    t.uuid "created_by"
     t.string "description"
     t.boolean "is_approval_required", default: false
     t.boolean "is_assigned", default: false
@@ -27,11 +27,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_10_123110) do
     t.string "status", default: "open"
     t.string "title"
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
+    t.uuid "user_id", null: false
     t.index ["user_id"], name: "index_tickets_on_user_id"
   end
 
-  create_table "users", force: :cascade do |t|
+  create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "city"
     t.datetime "created_at", null: false
     t.string "email"
@@ -46,4 +46,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_10_123110) do
   end
 
   add_foreign_key "tickets", "users"
+  add_foreign_key "tickets", "users", column: "assigned_to"
+  add_foreign_key "tickets", "users", column: "created_by"
 end

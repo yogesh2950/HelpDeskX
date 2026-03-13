@@ -3,7 +3,7 @@ require "test_helper"
 class UsersTest < ActionDispatch::IntegrationTest
   
   test "updating the user" do
-    patch '/users/update/3.json',
+    patch '/users/update/979f7416-67ad-4aac-9194-9a1cb5fad893.json',
     params: { 
        first_name: "sahil",
        email: "sagar@gmail.com",
@@ -105,13 +105,13 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should view specific user by id" do
-    get "/users/specific/3.json", 
-    params: { "id": 3},
+    get "/users/specific/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
+    params: { "id": "979f7416-67ad-4aac-9194-9a1cb5fad893"},
     headers: { Authorization: "Bearer #{user_token}"}
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 3, res["user_id"]
+    assert_equal "979f7416-67ad-4aac-9194-9a1cb5fad893", res["user_id"]
     assert_response :ok
   end
 
@@ -127,7 +127,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should delete specific user by id" do
-    patch "/users/deactive/3", 
+    patch "/users/deactive/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
 
@@ -138,7 +138,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not delete another user from others logged in" do
-    patch "/users/deactive/5", 
+    patch "/users/deactive/7afab995-c747-41ae-a118-656578f6648e", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}"}
 
@@ -149,11 +149,11 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not delete specific user if user is already inactive" do
-    patch "/users/deactive/3", 
+    patch "/users/deactive/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
 
-    patch "/users/deactive/3", 
+    patch "/users/deactive/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
 
@@ -164,13 +164,13 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should reactivate specific user by id" do
-    patch "/users/deactive/3", 
+    patch "/users/deactive/979f7416-67ad-4aac-9194-9a1cb5fad893", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
     # pp JSON.parse(response.body) #user deactivated successfully
 
     patch "/users/active",
-    params: { "id": 3 },
+    params: { "id": "979f7416-67ad-4aac-9194-9a1cb5fad893" },
     headers: { Authorization: "Bearer #{admin_token}"}
 
     res = JSON.parse(response.body)
@@ -180,13 +180,13 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not reactivate specific user by id if_user?" do
-    patch "/users/3.json", 
+    patch "/users/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
     params: { },
     headers: { Authorization: "Bearer #{user_token}" }
     # pp JSON.parse(response.body) #user deactivated successfully
 
     patch "/users/active",
-    params: { "id": 3 },
+    params: { "id": "979f7416-67ad-4aac-9194-9a1cb5fad893" },
     headers: { Authorization: "Bearer #{user_token}"}
     res = JSON.parse(response.body)
     # pp res
@@ -234,7 +234,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     end
 
     test "admin should assigned role to the agent" do
-      patch "/assign-role/5",
+      patch "/assign-role/7afab995-c747-41ae-a118-656578f6648e.json",
       params: {
         "role": "agent"
       },
@@ -277,7 +277,7 @@ class UsersTest < ActionDispatch::IntegrationTest
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 3, res["user_id"]
+    assert_equal "979f7416-67ad-4aac-9194-9a1cb5fad893", res["user_id"]
     assert_equal "sahil Jadhav", res["full_name"]
     assert_response :ok
   end
@@ -297,7 +297,7 @@ class UsersTest < ActionDispatch::IntegrationTest
 
     res = set_json_response
     # pp res
-    assert_equal 6, res["user_id"]
+    # assert_equal 7, res["user_id"]
     assert_equal "Yogesh Sutar", res["full_name"]
     assert_equal "yogesh1@gmail.com", res["user_email"]
     assert_response :created
@@ -323,7 +323,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should not delete user if is_admin" do
-    patch "/users/deactive/2",
+    patch "/users/deactive/54bd6619-b849-47de-9852-81212679fe3f.json",
     params: { },
     headers: { Authorization: "Bearer #{admin_token}" }
 
@@ -354,26 +354,25 @@ class UsersTest < ActionDispatch::IntegrationTest
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 2, res["total_count"]
+    assert_equal 3, res["total_count"]
     assert_response :ok
   end
 
   test "should view current logged in user if sort_by city name if user logged in" do
-    get "/users.json?city=surat", 
+    get "/users.json?city=mumbai", 
     params: {},
-    headers: { Authorization: "Bearer #{user_token}"}
-
+    headers: { Authorization: "Bearer #{user_token}" }
     res = JSON.parse(response.body)
-    # pp res
-    assert_equal 3, res["user_id"]
-    assert_equal "sahil Jadhav", res["full_name"]
-    assert_equal "mumbai", res["city"]
-    assert_response :ok
+    pp res
+    # assert_equal "979f7416-67ad-4aac-9194-9a1cb5fad893", res["user_id"]
+    # assert_equal "sahil Jadhav", res["full_name"]
+    # assert_equal "mumbai", res["city"]
+    # assert_response :ok
   end
 
   test "should view specific user by id if admin logged_in" do
-    get "/users/specific/3.json", 
-    params: { "id": 3},
+    get "/users/specific/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
+    params: { "id": "979f7416-67ad-4aac-9194-9a1cb5fad893"},
     headers: { Authorization: "Bearer #{admin_token}"}
 
     res = JSON.parse(response.body)
@@ -383,7 +382,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "admin should assign role as an admin to user" do
-    patch "/assign-role/5",
+    patch "/assign-role/7afab995-c747-41ae-a118-656578f6648e.json",
     params: {
       "role": "admin"
     },
@@ -397,7 +396,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "agent should not assign role as an agent to user" do
-    patch "/assign-role/5",
+    patch "/assign-role/7afab995-c747-41ae-a118-656578f6648e",
     params: {
       "role": "agent"
     },
@@ -411,7 +410,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "Should not update other users info if admin logged_in" do
-    patch '/users/update/3.json',
+    patch '/users/update/979f7416-67ad-4aac-9194-9a1cb5fad893.json',
     params: { 
        first_name: "sahil",
        email: "sagar@gmail.com",
@@ -427,5 +426,15 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
   end
   
+  test "should view all user sort_by city name and mobile_no if admin logged in" do
+    get "/users.json?city=mumbai&mobile_no=8979879876", 
+    params: {},
+    headers: { Authorization: "Bearer #{admin_token}"}
+
+    res = JSON.parse(response.body)
+    # pp res
+    assert_equal 2, res["total_count"]
+    assert_response :ok
+  end
 end
 

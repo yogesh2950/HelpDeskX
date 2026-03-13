@@ -7,17 +7,21 @@ class ApplicationController < ActionController::API
 
  def authorize_request
     header = request.headers['Authorization']
+    unless header.present?
+      render json: { message: "Invalid header" }, status: :unprocessable_entity
+      return
+    end
+
     token = header.split(' ').last if header
-
+    # pp token
     decoded = JsonWebToken.decode(token)
-
+    
     if decoded == :expired
       render json: { message: "Token expired. Please login again." }, status: :unauthorized
     elsif decoded.nil?
-     render json: { message: "Invalid token" }, status: :unauthorized
+      render json: { message: "Invalid token" }, status: :unauthorized
     else
-      # pp "*****", decoded
-    @current_user = User.find_by(id: decoded[:user_id])
+      @current_user = User.find_by(id: decoded[:user_id])
    end
  end
 
