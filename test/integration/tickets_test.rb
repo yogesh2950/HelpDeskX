@@ -102,22 +102,22 @@ class TicketsTest < ActionDispatch::IntegrationTest
   test "should assign ticket to agents if admin is logged in" do
     patch "/tickets/assign-agent.json",
     params: {
-      ticket_id: 1,
-      agent_id: 4
+      ticket_id: "9723e26d-01c4-4e38-a7b2-5144f3e72f50",
+      agent_id: "5bda275c-2598-45ec-b407-ed55ab770cfe"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
 
     res = set_json_response
     # pp res
-    assert_equal 4, res["assigned_to"]
+    assert_equal "5bda275c-2598-45ec-b407-ed55ab770cfe", res["assigned_to"]
     assert_response :ok
   end
 
   test "should not assign ticket to agents if user is logged in" do
     patch "/tickets/assign-agent",
     params: {
-      ticket_id: 1,
-      agent_id: 4
+      ticket_id: "9723e26d-01c4-4e38-a7b2-5144f3e72f50",
+      agent_id: "5bda275c-2598-45ec-b407-ed55ab770cfe"
     },
     headers: { Authorization: "Bearer #{user_token}"}
 
@@ -130,8 +130,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
   test "should not assign ticket to agents if agent is logged in" do
     patch "/tickets/assign-agent",
     params: {
-      ticket_id: 1,
-      agent_id: 4
+      ticket_id: "9723e26d-01c4-4e38-a7b2-5144f3e72f50",
+      agent_id: "5bda275c-2598-45ec-b407-ed55ab770cfe"
     },
     headers: { Authorization: "Bearer #{agent_token}"}
 
@@ -144,8 +144,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
   test "should not assign ticket to agents if ticket is invalid" do
     patch "/tickets/assign-agent.json",
     params: {
-      ticket_id: 6,
-      agent_id: 4
+      ticket_id:  "04f9795a-8a29-4e58-bee2-af47d761e620",
+      agent_id: "5bda275c-2598-45ec-b407-ed55ab770cfe"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
 
@@ -156,7 +156,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "should update ticket" do
-    patch "/tickets/1.json",
+    patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     params: {
       title: "  User had issues",
       description: "Fix it ASAP",
@@ -166,14 +166,14 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     res = set_json_response
     # pp res
-    assert_equal 1, res["ticket_id"]
+    assert_equal "9723e26d-01c4-4e38-a7b2-5144f3e72f50", res["ticket_id"]
     assert_equal "User had issues", res["ticket_title"]
     assert_equal "urgent", res["priority"]
     assert_response :ok
   end
 
   test "should update status of ticket if admin is logged_in" do
-    patch "/tickets/1.json",
+    patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     params: {
       status: "awaiting_approval"
     },
@@ -186,7 +186,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "should not update status of ticket if user is logged_in" do
-    patch "/tickets/1.json",
+    patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     params: {
       status: "awaiting_approval"
     },
@@ -201,7 +201,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "user should get the ticket by user_id" do
-    get "/tickets/1.json",
+    get "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     headers: { Authorization: "Bearer #{user_token}"}
     res =set_json_response
     # pp res
@@ -219,7 +219,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
   
   test "admin should delete the ticket" do
-    delete "/tickets/1",
+    delete "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     headers: { Authorization: "Bearer #{admin_token}"}
     res =set_json_response
     # pp res
@@ -227,7 +227,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "should not delete ticket if invalid ticket_id" do
-    delete "/tickets/6",
+    delete "/tickets/04f9795a-8a29-4e58-bee2-af47d761e620",
     headers: { Authorization: "Bearer #{admin_token}"}
     res =set_json_response
     #  pp res
@@ -236,7 +236,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "can reject status of ticket if admin is logged_in" do
-    patch "/tickets/1.json",
+    patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     params: {
       status: "rejected",
       rejection_message: "mistakenly created"
@@ -282,7 +282,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
    
   test "Admin should approve ticket if it's on awaiting_approval" do
-    patch '/tickets/approver/1.json', 
+    patch '/tickets/approver/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json', 
     params: {
       status: "approved"
     },
@@ -294,7 +294,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "Admin can reject ticket if it's on awaiting_approval" do
-    patch '/tickets/approver/3.json', 
+    patch '/tickets/approver/6c0bc8af-1a91-4e63-9247-4f42a6cbea82.json', 
     params: {
       status: "rejected",
       rejection_message: "xyz"
@@ -308,7 +308,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "Admin cannot reject ticket if reason is not mentioned" do
-    patch '/tickets/approver/3.json', 
+    patch '/tickets/approver/6c0bc8af-1a91-4e63-9247-4f42a6cbea82.json', 
     params: {
       status: "rejected"
     },
@@ -320,7 +320,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "Admin cannot update ticket status if it's rejected" do
-    patch '/tickets/approver/3.json', 
+    patch '/tickets/approver/6c0bc8af-1a91-4e63-9247-4f42a6cbea82.json', 
     params: {
       status: "rejected",
       rejection_message: "xyz"
@@ -328,7 +328,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{admin_token}"}
     res = set_json_response
     # pp res
-    patch "/tickets/3.json",
+    patch "/tickets/6c0bc8af-1a91-4e63-9247-4f42a6cbea82.json",
     params: {
       status: "in_progress"
     },
@@ -341,14 +341,14 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "Admin cannot update ticket status if it's closed" do
-    patch '/tickets/4.json', 
+    patch '/tickets/771a31ca-645b-438f-837a-8d27cdf7552c.json', 
     params: {
       status: "closed"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
     res = set_json_response
     # pp res
-    patch "/tickets/4.json",
+    patch "/tickets/771a31ca-645b-438f-837a-8d27cdf7552c.json",
     params: {
       status: "in_progress"
     },
@@ -361,7 +361,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "User cannot update ticket if it's rejected" do
-    patch '/tickets/approver/1.json', 
+    patch '/tickets/approver/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json', 
     params: {
       status: "rejected",
       rejection_message: "xyz"
@@ -370,7 +370,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     res = set_json_response
     # pp res
 
-    patch "/tickets/1.json",
+    patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     params: {
       title: "User had issues",
       description: "Fix it ASAP",
@@ -385,7 +385,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "User cannot update ticket if it's closed" do
-    patch "/tickets/4.json",
+    patch "/tickets/771a31ca-645b-438f-837a-8d27cdf7552c.json",
     params: {
       status: "closed"
     },
@@ -393,7 +393,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     # res = set_json_response
     # pp res
 
-    patch "/tickets/4.json",
+    patch "/tickets/771a31ca-645b-438f-837a-8d27cdf7552c.json",
     params: {
       title: "User had issues",
       description: "Fix it ASAP",
@@ -408,7 +408,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "User should not approve ticket if it's on awaiting_approval" do
-    patch '/tickets/approver/1.json', 
+    patch '/tickets/approver/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json', 
     params: {
       status: "approved"
     },
@@ -420,7 +420,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "Agent should not approve ticket if it's on awaiting_approval" do
-    patch '/tickets/approver/1.json', 
+    patch '/tickets/approver/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json', 
     params: {
       status: "approved"
     },
@@ -444,7 +444,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "Admin should change status to in_progress ticket" do
-    patch '/tickets/approver/1.json', 
+    patch '/tickets/approver/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json', 
     params: {
       status: "in_progress"
     },
@@ -531,12 +531,12 @@ class TicketsTest < ActionDispatch::IntegrationTest
     
     res = set_json_response
     # pp res
-    assert_equal "Invalid token", res["message"]
-    assert_response :unauthorized
+    assert_equal "Invalid header", res["message"]
+    assert_response :unprocessable_entity
   end 
   
   test "user should not delete the ticket" do
-    delete "/tickets/1",
+    delete "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50",
     headers: { Authorization: "Bearer #{user_token}"}
     res =set_json_response
     # pp res
@@ -545,7 +545,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "agent should not delete the ticket" do
-    delete "/tickets/1",
+    delete "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     headers: { Authorization: "Bearer #{agent_token}"}
     res =set_json_response
     # pp res
@@ -556,8 +556,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
   test "should not assign ticket to user" do
     patch "/tickets/assign-agent.json",
     params: {
-      ticket_id: 1,
-      agent_id: 3
+      ticket_id: "9723e26d-01c4-4e38-a7b2-5144f3e72f50",
+      agent_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
 
@@ -575,12 +575,12 @@ class TicketsTest < ActionDispatch::IntegrationTest
     # pp response.body
     res = JSON.parse(response.body)
     # pp res
-    assert_equal "Invalid token", res["message"]
-    assert_response :unauthorized
+    assert_equal "Invalid header", res["message"]
+    assert_response :unprocessable_entity
   end
 
   test "user should not get the ticket which is not created by him" do
-    get "/tickets/5.json",
+    get "/tickets/84e7de96-c83a-4b93-b2b4-2d1be15753ea.json",
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
     # pp res

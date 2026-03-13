@@ -1,7 +1,7 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 user:
-  id: 3
+  id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   first_name: "sahil"
   last_name: "Jadhav"
   password_digest: "$2a$12$fCrCsNB6sYWuWAzKVLftLOI68/YHTfONd74APWF5oMeMrG0oX2zDK"
@@ -13,7 +13,7 @@ user:
   #Pass: Sahil@05
 
 one:
-  id: 1
+  id: "2a7c6ea5-7351-477f-826b-1123b99a8ee0"
   first_name: "Yogesh"
   last_name: "Sutar"
   password_digest: "$2a$12$a06.Ak3WzgIGrfhnvPqVveGbXUPn6QZdRXOSZULVzgIqcYwWbr06m"
@@ -25,7 +25,7 @@ one:
   # pass: 12345678
 
 two:
-  id: 2
+  id: "54bd6619-b849-47de-9852-81212679fe3f"
   first_name: "Sagar"
   last_name: "Gaikwad"
   password_digest: "$2a$12$zkIyoRMvK1k6lG/uM7bxY.lus4SiFibNp77fOowUHzuJaTtqwL2qy"
@@ -38,7 +38,7 @@ two:
     #pass:Sagar@05
 
 three:
-  id: 4
+  id: "5bda275c-2598-45ec-b407-ed55ab770cfe"
   first_name: "Suraj"
   last_name: "Pawar"
   #  pass:Suraj@05
@@ -50,7 +50,7 @@ three:
   role: "agent"
 
 four:
-  id: 5
+  id: "7afab995-c747-41ae-a118-656578f6648e"
   first_name: "sagar"
   last_name: "Chavan"
   email: "sagar5@gmail.com"
