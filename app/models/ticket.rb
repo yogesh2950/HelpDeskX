@@ -1,5 +1,6 @@
 class Ticket < ApplicationRecord
   belongs_to :user
+  has_many :comments
   before_create :approval_request
   before_validation :strip_params
 

@@ -3,6 +3,7 @@ class User < ApplicationRecord
   before_validation :downcase_email
   before_validation :strip_params
   has_many :tickets
+  # has_many :comments
 
 
   # validate :emai_validationa

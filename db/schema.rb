@@ -10,10 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_10_123110) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_17_054415) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
+
+  create_table "comments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "author_id"
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.boolean "is_public", default: true
+    t.uuid "ticket_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ticket_id"], name: "index_comments_on_ticket_id"
+  end
 
   create_table "tickets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "assigned_to"
@@ -45,6 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_10_123110) do
     t.index ["city"], name: "index_users_on_city"
   end
 
+  add_foreign_key "comments", "tickets"
   add_foreign_key "tickets", "users"
   add_foreign_key "tickets", "users", column: "assigned_to"
   add_foreign_key "tickets", "users", column: "created_by"
