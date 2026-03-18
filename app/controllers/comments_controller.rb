@@ -1,5 +1,5 @@
 class CommentsController < ApplicationController
-  before_action :set_comments_params, only: [:create]
+  before_action :set_comments_params, only: [:create, :index]
 
   def create
     @comment = @ticket.comments.new(comment_params)
@@ -16,7 +16,7 @@ class CommentsController < ApplicationController
   def index
     @comments = @ticket.comments.all
 
-    render json: @comments, status: :ok
+    # render json: @comments, status: :ok
   end
 
   def show
