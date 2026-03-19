@@ -1,9 +1,9 @@
 class TicketsController < ApplicationController
   before_action :set_ticket, only: [:show]
      
-    def show
-      render @ticket, status: :ok
-    end
+  def show
+    render @ticket, status: :ok
+  end
 
   def create
     result = TicketCreator.new(@current_user).create_ticket(ticket_params)

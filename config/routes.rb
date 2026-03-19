@@ -46,4 +46,20 @@ Rails.application.routes.draw do
   # Update ticket
   patch "/tickets/:id", to: "tickets#update"
 
+
+
+  # Create Comment
+  post "/tickets/:id/comments", to: "comments#create"
+
+  # Get All Comment
+  get "/tickets/:id/comments", to: "comments#index"
+
+  # Show specific Comment
+  get "/comments/:id", to: "comments#show"
+
+  # Update specific Comment
+  patch "/comments/:id", to: "comments#update"
+
+  # Delete specific Comment
+  delete "/comments/:id", to: "comments#destroy"
 end

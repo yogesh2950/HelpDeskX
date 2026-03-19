@@ -359,15 +359,15 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should view current logged in user if sort_by city name if user logged in" do
-    get "/users.json?city=mumbai", 
+    get "/users.json?city=surat", 
     params: {},
     headers: { Authorization: "Bearer #{user_token}" }
     res = JSON.parse(response.body)
-    pp res
-    # assert_equal "979f7416-67ad-4aac-9194-9a1cb5fad893", res["user_id"]
-    # assert_equal "sahil Jadhav", res["full_name"]
-    # assert_equal "mumbai", res["city"]
-    # assert_response :ok
+    # pp res
+    assert_equal "979f7416-67ad-4aac-9194-9a1cb5fad893", res["user_id"]
+    assert_equal "sahil Jadhav", res["full_name"]
+    assert_equal "mumbai", res["city"]
+    assert_response :ok
   end
 
   test "should view specific user by id if admin logged_in" do
