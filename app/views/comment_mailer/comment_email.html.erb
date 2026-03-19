@@ -4,7 +4,16 @@
     <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
   </head>
   <body>
+    <%= image_tag("app/assets/XpentraLogo.png", alt: "Xpentra Logo", size: "100x50") %>
     <h1>Welcome to The Help-Desk-X App!</h1>
     <p>Thanks for joining and have a great day!</p>
+    </br>
+    <h3>New Comment!</h3>
+    <p>
+      commented: <strong><%= @comment.author_id %></strong>
+    </p>
+    <p>
+      <i>"<%= @comment.content %>"</i> 
+    </p>
   </body>
 </html>

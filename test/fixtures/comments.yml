@@ -1,15 +1,17 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  id: 
-  content: MyText
-  is_public: false
-  user: one
-  ticket: one
+  id: "44e6b2f3-7297-4255-916f-e8389567ad95"
+  content: "@Yogesh Sutar please solve this ASAP"
+  is_public: true
+  ticket_id: "8bbeeb21-4a94-4b20-a4d7-8a2e94151125"
+  author_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
+  ticket: two
 
 two:
-  id: 
-  content: MyText
+  id: "58c01c4e-cb78-4558-aa8c-802e05c4962c"
+  content: "Find attached bug"
   is_public: false
-  user: two
+  ticket_id: "8bbeeb21-4a94-4b20-a4d7-8a2e94151125"
+  author_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   ticket: two

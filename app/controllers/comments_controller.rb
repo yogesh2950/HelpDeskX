@@ -14,15 +14,21 @@ class CommentsController < ApplicationController
   end
 
   def index
-    @comments = @ticket.comments.all
-
+    if @current_user.role == "user"
+      @comments = @ticket.comments.where(is_public: true)
+    else
+      @comments = @ticket.comments.all
+    end
     # render json: @comments, status: :ok
   end
 
   def show
     @show_comment = Comment.find_by(id: params[:id])
-
-    render json: @show_comment, status: :ok
+    if @show_comment.present?
+      render json: @show_comment, status: :ok
+    else
+      render json: {message: "Comment not found"}, status: :unprocessable_entity
+    end
   end
 
   def update
@@ -49,7 +55,7 @@ class CommentsController < ApplicationController
     if @comment.destroy
       render json: { message: "Comment deleted successfully!" }, status: :ok
     else
-      render json: {message: @comment.erros.full_messages}, status: :unprocessable_entity
+      render json: {message: @comment.errors.full_messages}, status: :unprocessable_entity
     end
   end
 
@@ -64,6 +70,7 @@ class CommentsController < ApplicationController
 
     unless @ticket.present?
       render json: {message: "Ticket not found"}, status: :unprocessable_entity
+      return
     end
   end
 

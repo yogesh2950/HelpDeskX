@@ -1,10 +1,9 @@
 class SendCommentNotificationJob < ApplicationJob
   queue_as :default
   
-  def perform(user)
+  def perform(user, comment)
     @user = user
-    puts "@user"
-    puts "=="
-    CommentMailer.comment_email(@user).deliver_later
+    @comment = comment
+    CommentMailer.comment_email(@user, @comment).deliver_later
   end
 end
