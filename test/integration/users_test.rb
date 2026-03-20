@@ -35,7 +35,8 @@ class UsersTest < ActionDispatch::IntegrationTest
       "password": "12345678",
       "password_confirmation": "12345678",
       "mobile_no": "9876543210",
-      "city": "Pune"
+      "city": "Pune",
+      "additional_email": "teamlead@gmail.com"
     },
     headers: {}
     
@@ -57,7 +58,8 @@ class UsersTest < ActionDispatch::IntegrationTest
       "password": "12345678",
       "password_confirmation": "12345678",
       "mobile_no": "9876543210",
-      "city": "Pune"
+      "city": "Pune",
+      "additional_email": "teamlead@gmail.com"
     },
     headers: {}
     
@@ -76,7 +78,8 @@ class UsersTest < ActionDispatch::IntegrationTest
       "password": "12345678",
       "password_confirmation": "123456789",
       "mobile_no": "9876543210",
-      "city": "Pune"
+      "city": "Pune",
+      "additional_email": "teamlead@gmail.com"
     },
     headers: {}
     
@@ -94,7 +97,8 @@ class UsersTest < ActionDispatch::IntegrationTest
       "email": "yogesh2@gmail.com",
       "password": "12345678",
       "password_confirmation": "12345678",
-      "city": "Pune"
+      "city": "Pune",
+      "additional_email": "teamlead@gmail.com"
     },
     headers: {}
 
@@ -291,7 +295,8 @@ class UsersTest < ActionDispatch::IntegrationTest
       "password": "12345678",
       "password_confirmation": "12345678",
       "mobile_no": "  9876543210",
-      "city": "Pune   "
+      "city": "Pune   ",
+      "additional_email": "   teamlead@gmail.com  "
     },
     headers: {}
 
@@ -312,7 +317,8 @@ class UsersTest < ActionDispatch::IntegrationTest
       "password": "12345678",
       "password_confirmation": "12345678",
       "mobile_no": "9876543210",
-      "city": "Pune2"
+      "city": "Pune2",
+      "additional_email": "teamlead@gmail.com"
     },
     headers: {}
 

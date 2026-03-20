@@ -3,6 +3,8 @@ class Ticket < ApplicationRecord
   has_many :comments
   before_create :approval_request
   before_validation :strip_params
+  has_many :audit_logs
+  after_update :log_changes
 
   enum :status, { 
     open: "open", 
@@ -67,4 +69,18 @@ class Ticket < ApplicationRecord
   #   end
   # end 
   
+  def log_changes
+    return unless saved_changes.any?
+    filtered_changes = saved_changes.except('updated_at')
+    if filtered_changes.empty?
+      return
+    end
+    AuditLog.create!(
+      user_id: @current_user.id,
+      action: 'update',
+      audited_type: 'Ticket',
+      audited_id: self.id,
+      changes_json: filtered_changes.to_json
+    )
+  end
 end

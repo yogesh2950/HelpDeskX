@@ -2,7 +2,7 @@ class Comment < ApplicationRecord
   belongs_to :ticket
   # belongs_to :user
   before_validation :strip_params
-  after_create :create_mention_notifications
+  after_commit :create_mention_notifications
   before_update :prevent_update
   before_destroy :prevent_destroy
 
@@ -17,20 +17,28 @@ class Comment < ApplicationRecord
     first_names = []
     last_names = []
 
-    flt_usr = content.scan(regex).flatten
+    flt_usr = content.scan(regex).flatten     # ["Yogesh Sutar", "Admin admin"]
 
     flt_usr.each do |usr|
       first_names << usr.split.first
       last_names << usr.split.second
     end
+    # first_names = ["Yogesh", "Admin"]
+    # last_names = ["Sutar", "admin"]
 
-    user_arr = User.where(first_name: first_names, last_name: last_names)
+    user_arr = User.where(first_name: first_names, last_name: last_names)   # Active record relation
     if user_arr.present?
       user_arr.each do |user|
-        SendCommentNotificationJob.perform_later(user, self)
+        if user.is_active == true
+          SendCommentNotificationJob.perform_later(user, self)
+        else
+          errors.add(:base, "User is not active")
+          return
+        end
       end
     else
       puts "User not found"
+      return
     end
   end
 

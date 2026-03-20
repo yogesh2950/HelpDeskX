@@ -6,7 +6,7 @@ one:
   is_public: true
   ticket_id: "8bbeeb21-4a94-4b20-a4d7-8a2e94151125"
   author_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
-  ticket: two
+  # ticket: two
 
 two:
   id: "58c01c4e-cb78-4558-aa8c-802e05c4962c"
@@ -14,4 +14,4 @@ two:
   is_public: false
   ticket_id: "8bbeeb21-4a94-4b20-a4d7-8a2e94151125"
   author_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
-  ticket: two
+  # ticket: two

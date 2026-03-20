@@ -11,6 +11,7 @@ user:
   is_active: true
   role: "user"
   #Pass: Sahil@05
+  additional_email: "teamlead@gmail.com"
 
 one:
   id: "2a7c6ea5-7351-477f-826b-1123b99a8ee0"
@@ -23,6 +24,7 @@ one:
   is_active: true
   role: "user"
   # pass: 12345678
+  additional_email: "teamlead@gmail.com"
 
 two:
   id: "54bd6619-b849-47de-9852-81212679fe3f"
@@ -36,6 +38,7 @@ two:
   role:
     "admin"
     #pass:Sagar@05
+  additional_email: "teamlead@gmail.com"
 
 three:
   id: "5bda275c-2598-45ec-b407-ed55ab770cfe"
@@ -48,6 +51,7 @@ three:
   email: "suraj@gmail.com"
   is_active: true
   role: "agent"
+  additional_email: "teamlead@gmail.com"
 
 four:
   id: "7afab995-c747-41ae-a118-656578f6648e"
@@ -59,3 +63,4 @@ four:
   city: "pune"
   is_active: true
   role: "user"
+  additional_email: "teamlead@gmail.com"

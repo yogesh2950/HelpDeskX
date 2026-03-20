@@ -8,3 +8,4 @@ json.mobile_no user.mobile_no
 json.role user.role
 json.is_active user.is_active
 json.city user.city
+json.additional_email user.additional_email
