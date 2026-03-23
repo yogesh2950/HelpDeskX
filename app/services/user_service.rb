@@ -1,4 +1,4 @@
-class CreateUser
+class UserService
 
   def initialize()
   end
@@ -15,32 +15,33 @@ class CreateUser
   end
 
   def deactivate(user)
+    @user = user
     if is_admin(user)
       return { success: false, message: "Cannot deactivate admin account" }
     end
-    if user.update(is_active: false)
-      { success: true, user: user}
+    if @user.update(is_active: false)
+      { success: true, user: @user}
     else
-      { success: false, user: user}
+      { success: false, user: @user}
     end
   end
 
   def activate(current_user, active_params)
-    # pp current_user
+    # Only admin can activate account
     unless is_admin(current_user)
       return {success: false, message: "You are not authorized."}
     end
-    user = User.find_by(id: active_params[:id])
-    unless user.present?
+    @user = User.find_by(id: active_params[:id])
+    unless @user.present?
       return {success: false, message: "User not found"}
     end
-    unless user.is_active == false
+    unless @user.is_active == false
       return {success: false, message: "Your account is already active!"}
     end
-    if user.update(is_active: true)
-      return {success: true, user: user}
+    if @user.update(is_active: true)
+      return {success: true, user: @user}
     else
-      {success: false, user: user}
+      {success: false, user: @user}
     end
   end
 

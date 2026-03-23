@@ -10,19 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_20_120055) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_23_053836) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
 
   create_table "audit_logs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "action"
-    t.uuid "audited_id"
-    t.string "audited_type"
     t.text "changes_made"
     t.datetime "created_at", null: false
+    t.string "model_type"
+    t.uuid "reference_id"
     t.uuid "ticket_id", null: false
     t.datetime "updated_at", null: false
+    t.uuid "user_id"
     t.index ["ticket_id"], name: "index_audit_logs_on_ticket_id"
   end
 
