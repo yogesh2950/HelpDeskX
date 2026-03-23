@@ -2,8 +2,12 @@ class SendCommentNotificationJob < ApplicationJob
   queue_as :default
   
   def perform(user, comment)
-    @user = user
-    @comment = comment
-    CommentMailer.comment_email(@user, @comment).deliver_later
+    begin
+      @user = user
+      @comment = comment
+      CommentMailer.comment_email(@user, @comment).deliver_now
+    rescue => e
+      puts "Error occured while performing job#{e.message}"
+    end
   end
 end

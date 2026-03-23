@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  ticket: one
+  action: MyString
+  audited_type: MyString
+  audited_id: 
+  changes_made: MyText
+
+two:
+  ticket: two
+  action: MyString
+  audited_type: MyString
+  audited_id: 
+  changes_made: MyText

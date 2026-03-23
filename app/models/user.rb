@@ -35,6 +35,7 @@ class User < ApplicationRecord
     self.email = email.strip
     self.mobile_no = mobile_no&.strip
     self.city = city&.strip
+    self.additional_email = additional_email&.strip
   end
 
   # Checking present roles
