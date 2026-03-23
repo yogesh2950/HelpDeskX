@@ -20,12 +20,12 @@ class UsersController < ApplicationController
   end
   
   def create
-    result = CreateUser.new().call(user_params)
+    result = UserService.new().call(user_params)
     @user = result[:user]
     if result[:success]
       render @user, status: :created
     else
-      render json: {message: result[:user].errors.full_messages}, status: :unprocessable_entity
+      render json: {message: @user.errors.full_messages}, status: :unprocessable_entity
     end
   end
 
@@ -43,20 +43,20 @@ class UsersController < ApplicationController
 
   def assign_role
     if @current_user.admin?
-        @user = User.find_by(id: params[:id])
-        
-        if @user.update(set_agent_params)
-            render @user, status: :ok
-        else
-            render json: {message: @user.errors.full_messages}, status: :unprocessable_entity
-        end
+      @user = User.find_by(id: params[:id])
+      
+      if @user.update(set_agent_params)
+        render @user, status: :ok
+      else
+        render json: {message: @user.errors.full_messages}, status: :unprocessable_entity
+      end
     else
-        render json: {error: "Admin access only !"}, status: :unauthorized
+      render json: {error: "Admin access only !"}, status: :unauthorized
     end
   end
 
   def deactivate_user
-    result = CreateUser.new().deactivate(@user)
+    result = UserService.new().deactivate(@user)
     if result[:success]
       render json: {message: "User deactivated successfully."}, status: :ok
     else
@@ -65,7 +65,7 @@ class UsersController < ApplicationController
   end
 
   def activate_user 
-    result = CreateUser.new().activate(@current_user, active_user_params)
+    result = UserService.new().activate(@current_user, active_user_params)
     if result[:success]
       render json: {message: "User Activated successfully."}, status: :ok
     else
@@ -74,18 +74,17 @@ class UsersController < ApplicationController
   end
 
   def login
-    # user = User.find_by(email: user_params[:email].downcase)
-     @user = User.find_by(email: user_params[:email].downcase)
-     if @user.present?
+    @user = User.find_by(email: user_params[:email].downcase)
+    if @user.present?
       if @user&.authenticate(params[:password])
-       token = JsonWebToken.encode(user_id: @user.id)
-      render json: { message: "Login successful", token: token }, status: :created
-     else
-      render json: { message: "Invalid email or password"}, status: :unauthorized
-     end
+        token = JsonWebToken.encode(user_id: @user.id)
+        render json: { message: "Login successful", token: token }, status: :created
+      else
+        render json: { message: "Invalid email or password"}, status: :unauthorized
+      end
     else
-        render json: {error: "user not found"}, status: :not_found
-   end
+      render json: {error: "user not found"}, status: :not_found
+    end
   end
   
   private
@@ -94,12 +93,11 @@ class UsersController < ApplicationController
     params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city, :additional_email)
   end
   
-    def set_agent_params
-        params.permit(:role)
-    end
+  def set_agent_params
+    params.permit(:role)
+  end
     
   def set_user
-    # @user = User.find_by(id: params[:id])
     @user = User.find_by(id: params[:id])
     unless @user.present?
       render json: { message: "User not found" }, status: :unprocessable_entity

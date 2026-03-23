@@ -2,11 +2,12 @@ class TicketsController < ApplicationController
   before_action :set_ticket, only: [:show]
      
   def show
+    @auditted = AuditLog.where(ticket_id: @ticket.id)
     render @ticket, status: :ok
   end
 
   def create
-    result = TicketCreator.new(@current_user).create_ticket(ticket_params)
+    result = TicketService.new(@current_user, action_name).create_ticket(ticket_params)
     if result[:success]
       @ticket = result[:ticket]
       render @ticket, status: :created
@@ -20,7 +21,7 @@ class TicketsController < ApplicationController
   end
 
   def  destroy
-    result = TicketCreator.new(@current_user).delete_ticket(params[:id])
+    result = TicketService.new(@current_user, action_name).delete_ticket(params[:id])
     if result[:success]
       render json: {message: result[:message]}, status: :ok
     else
@@ -49,7 +50,7 @@ class TicketsController < ApplicationController
   end
 
   def update
-    result = TicketCreator.new(@current_user).update_ticket(update_params, params[:id])
+    result = TicketService.new(@current_user, action_name).update_ticket(update_params, params[:id])
     if result[:success]
       @ticket = result[:ticket]
       render @ticket, status: :ok
@@ -64,7 +65,7 @@ class TicketsController < ApplicationController
 
   def assign_agent
     # Admin assigns to agents
-    result = TicketCreator.new(@current_user).assign_ticket(assign_agent_params)
+    result = TicketService.new(@current_user, action_name).assign_ticket(assign_agent_params)
     if result[:success]
       @ticket = result[:ticket]
       render @ticket, status: :ok
@@ -75,7 +76,7 @@ class TicketsController < ApplicationController
 
   def approve_ticket
     # Ticket is approved by admin only
-    result = TicketCreator.new(@current_user).approve(approve_params, params[:id])
+    result = TicketService.new(@current_user, action_name).approve(approve_params, params[:id])
     if result[:success]
       @ticket = result[:ticket]
       render @ticket, status: :ok
@@ -88,6 +89,7 @@ class TicketsController < ApplicationController
 
   def set_ticket
     @ticket = @current_user.tickets.find_by(id: params[:id])
+    @auditted = AuditLog.where(ticket_id: @ticket.id)
     return if @ticket
       render json: { error: "Ticket not found" }, status: :not_found
   end

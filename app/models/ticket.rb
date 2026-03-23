@@ -1,10 +1,13 @@
 class Ticket < ApplicationRecord
+  attr_accessor :action
+  attr_accessor :current_user
+
   belongs_to :user
   has_many :comments
   before_create :approval_request
   before_validation :strip_params
   has_many :audit_logs
-  after_update :log_changes
+  after_save :log_changes
 
   enum :status, { 
     open: "open", 
@@ -29,9 +32,6 @@ class Ticket < ApplicationRecord
   validates :rejection_message, presence: true, if: :rejected?
   validates :is_approval_required, inclusion: { in: [true, false] }
   
-  # validates :is_assigned, inclusion: {in: [true, false]}
-  # validate :check_approval
-
   # scope :name, ->{where (:attribute => value)}
   scope :by_status, ->(params){ where(status: params[:status]) }
   scope :by_order, ->(params) {
@@ -46,7 +46,6 @@ class Ticket < ApplicationRecord
     self.title = title&.strip
     # &. =>  Safe Navigation Operator
     self.description = description&.strip
-    # self.status = status&.strip
   end
 
   private
@@ -56,31 +55,11 @@ class Ticket < ApplicationRecord
       self.status = "awaiting_approval"
     end
   end
-
-  # def check_approval
-  # #   if self.is_approval_required === true
-  # #     true
-  # #   elsif self.is_approval_required === false
-  # #     false
-  # #   end
-
-  #   unless [true, false].include?(:is_approval_required)
-  #     errors.add(:is_approval_required, "is invalid.")
-  #   end
-  # end 
   
   def log_changes
-    return unless saved_changes.any?
-    filtered_changes = saved_changes.except('updated_at')
-    if filtered_changes.empty?
-      return
-    end
-    AuditLog.create!(
-      user_id: @current_user.id,
-      action: 'update',
-      audited_type: 'Ticket',
-      audited_id: self.id,
-      changes_json: filtered_changes.to_json
-    )
+    pp "Current Class", self.class.name
+    pp "Current Action", action
+    pp "Current User", current_user
+    ActivityLogger.new().activity_log(saved_changes: saved_changes, type: self.class.name, action: action, current_user: current_user, ticket_id: self.id)
   end
 end
