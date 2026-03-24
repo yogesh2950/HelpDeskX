@@ -2,8 +2,18 @@ class TicketsController < ApplicationController
   before_action :set_ticket, only: [:show]
      
   def show
-    @auditted = AuditLog.where(ticket_id: @ticket.id)
-    render @ticket, status: :ok
+    @auditted = AuditLog.where(ticket_id: @ticket.id).order(created_at: :desc)
+    @auditted.each do |audit|
+      JSON.parse(audit.changes_made).each do |key, value|
+          if key == "title" || key == "description"
+            value.each do |string_title|
+              string_title = string_title&.truncate(10)
+              pp string_title
+            end
+          end
+      end
+    end
+    render ticket: @ticket, status: :ok
   end
 
   def create
