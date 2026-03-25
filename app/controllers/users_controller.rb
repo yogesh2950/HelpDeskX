@@ -4,19 +4,21 @@ class UsersController < ApplicationController
   skip_before_action :authorize_request, only: [:create, :login] 
 
   def index
-    if @current_user.role == "admin"
-      @users = User.all
+    if current_user.role == "admin"
+      users = User.all
     else
-      @users = @current_user
-      render @users, status: :ok
-      return
+      users = User.where(id: current_user.id)
+      # render @users, status: :ok
     end
     #  Search_filter
     # @users = User.where(city: search_params[:city])
     # @users = User.where("Lower(city) = ?", search_params[:city].downcase)
-    @users = @users.where('city ILIKE ?', search_params[:city]) if search_params[:city].present?
+    users = users.where('city ILIKE ?', "%#{search_params[:city]}%") if search_params[:city].present?
     # @users = User.where(city: search_params[:city]) if search_params[:city].present?
-    @users  = @users.where('mobile_no ILIKE ?', search_params[:mobile_no]) if search_params[:mobile_no].present?
+    users  = users.where('mobile_no ILIKE ? OR city ILIKE ?', search_params[:mobile_no, :city]) if search_params[:mobile_no].present?
+    users = users.where(role: search_params[:role]) if search_params[:role].present?
+    pp users
+    @users = users
   end
   
   def create
@@ -121,6 +123,6 @@ class UsersController < ApplicationController
   end
 
   def search_params
-    params.permit(:city, :mobile_no)
+    params.permit(:city, :mobile_no, :role)
   end
 end

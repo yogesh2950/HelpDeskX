@@ -580,7 +580,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "user should not get the ticket which is not created by him" do
-    get "/tickets/84e7de96-c83a-4b93-b2b4-2d1be15753ea.json",
+    get "/tickets/84e7de96-c83a-4b93-b2b4-2d1be15753ea",
     headers: { Authorization: "Bearer #{user_token}"}
     res = set_json_response
     # pp res
@@ -588,7 +588,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
      assert_response :not_found
   end
 
-  test "should get all tickets created sort by statusS if admin logged in" do
+  test "should get all tickets created sort by status if admin logged in" do
     get "/tickets.json?status=open", 
     params: {
     }, 

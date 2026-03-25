@@ -7,5 +7,6 @@ json.ticket_description ticket.description
 json.ticket_status ticket.status
 json.is_approval_needed ticket.is_approval_required
 json.priority ticket.priority
-json.assigned_to ticket.assigned_to
-json.rejection_message ticket.rejection_message
+json.assigned_to ticket.assigned_to if ticket.assigned_to.present?
+json.rejection_message ticket.rejection_message if ticket.rejection_message.present?
+json.created_at ticket.created_at.to_date

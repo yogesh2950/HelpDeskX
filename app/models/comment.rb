@@ -11,7 +11,6 @@ class Comment < ApplicationRecord
   private
 
   def create_mention_notifications
-    # Find user's firstname starting with @
     regex = /@([a-zA-Z0-9]+ [a-zA-Z0-9]+)/
 
     first_names = []
@@ -26,6 +25,11 @@ class Comment < ApplicationRecord
     # first_names = ["Yogesh", "Admin"]
     # last_names = ["Sutar", "admin"]
 
+    pp "========================"
+    pp first_names
+    pp "------------"
+    pp last_names
+    pp User.where(first_name: first_names, last_name: last_names).to_sql
     user_arr = User.where(first_name: first_names, last_name: last_names)   # Active record relation
     if user_arr.present?
       user_arr.each do |user|

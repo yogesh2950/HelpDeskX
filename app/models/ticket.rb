@@ -21,8 +21,8 @@ class Ticket < ApplicationRecord
 
   enum :priority, {
     low: 0,
-    high: 1,
-    medium: 2,
+    medium: 1,
+    high: 2,
     urgent: 3
   }, validate: true
 
@@ -36,9 +36,13 @@ class Ticket < ApplicationRecord
   scope :by_status, ->(params){ where(status: params[:status]) }
   scope :by_order, ->(params) {
     # newest -> descending; oldest -> ascending
-    filter = params[:sort] == "newest" ? :desc : :asc
+    filter = params[:sort] == "oldest" ? :asc : :desc
     order(created_at: filter)
   }
+  # scope :by_role, ->(role){ 
+  #   filter = role == "admin"? 
+  # }
+  
   scope :order_by_priority, ->(params) {order( priority: params[:priority].to_sym)} 
 
 

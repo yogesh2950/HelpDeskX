@@ -3,6 +3,7 @@ class TicketsController < ApplicationController
      
   def show
     @auditted = AuditLog.where(ticket_id: @ticket.id).order(created_at: :desc)
+    # pp @auditted
     @auditted.each do |audit|
       JSON.parse(audit.changes_made).each do |key, value|
           if key == "title" || key == "description"
@@ -52,6 +53,7 @@ class TicketsController < ApplicationController
       @tickets = Ticket.where(created_by: @current_user.id)
     end
     # Sort by status
+    # @tickets = @tickets.by_role(@current_user.role)
     @tickets = @tickets.by_status(show_params) if show_params[:status].present?
     @tickets = @tickets.by_order(show_params) if show_params[:sort].present?
     @tickets = @tickets.order_by_priority(show_params) if show_params[:priority].present?
@@ -99,9 +101,11 @@ class TicketsController < ApplicationController
 
   def set_ticket
     @ticket = @current_user.tickets.find_by(id: params[:id])
-    @auditted = AuditLog.where(ticket_id: @ticket.id)
-    return if @ticket
+    unless @ticket.present?
       render json: { error: "Ticket not found" }, status: :not_found
+      return
+    end
+    @auditted = AuditLog.where(ticket_id: @ticket.id)
   end
 
   def ticket_params

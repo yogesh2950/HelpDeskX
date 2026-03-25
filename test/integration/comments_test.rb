@@ -1,9 +1,6 @@
 require "test_helper"
 
 class CommentsTest < ActionDispatch::IntegrationTest
-  # test "the truth" do
-  #   assert true
-  # end
 
   test "Should add comment" do
     post "/tickets/8bbeeb21-4a94-4b20-a4d7-8a2e94151125/comments",
