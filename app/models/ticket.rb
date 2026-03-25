@@ -57,9 +57,9 @@ class Ticket < ApplicationRecord
   end
   
   def log_changes
-    pp "Current Class", self.class.name
-    pp "Current Action", action
-    pp "Current User", current_user
+    # pp "Current Class", self.class.name
+    # pp "Current Action", action
+    # pp "Current User", current_user
     ActivityLogger.new().activity_log(saved_changes: saved_changes, type: self.class.name, action: action, current_user: current_user, ticket_id: self.id)
   end
 end
