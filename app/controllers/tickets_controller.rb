@@ -18,7 +18,7 @@ class TicketsController < ApplicationController
   end
 
   def create
-    result = TicketService.new(@current_user, action_name).create_ticket(ticket_params)
+    result = TicketService.new(current_user, action_name).create_ticket(ticket_params)
     if result[:success]
       @ticket = result[:ticket]
       render @ticket, status: :created
@@ -32,7 +32,7 @@ class TicketsController < ApplicationController
   end
 
   def  destroy
-    result = TicketService.new(@current_user, action_name).delete_ticket(params[:id])
+    result = TicketService.new(current_user, action_name).delete_ticket(params[:id])
     if result[:success]
       render json: {message: result[:message]}, status: :ok
     else
@@ -45,15 +45,15 @@ class TicketsController < ApplicationController
   end
 
   def index
-    if @current_user.admin?
+    if current_user.admin?
       @tickets = Ticket.all
-    elsif @current_user.agent?
-      @tickets = Ticket.where(assigned_to: @current_user.id)
+    elsif current_user.agent?
+      @tickets = Ticket.where(assigned_to: current_user.id)
     else
-      @tickets = Ticket.where(created_by: @current_user.id)
+      @tickets = Ticket.where(created_by: current_user.id)
     end
     # Sort by status
-    # @tickets = @tickets.by_role(@current_user.role)
+    @tickets = @tickets.by_role(show_params) if show_params[:role].present?
     @tickets = @tickets.by_status(show_params) if show_params[:status].present?
     @tickets = @tickets.by_order(show_params) if show_params[:sort].present?
     @tickets = @tickets.order_by_priority(show_params) if show_params[:priority].present?
@@ -62,7 +62,7 @@ class TicketsController < ApplicationController
   end
 
   def update
-    result = TicketService.new(@current_user, action_name).update_ticket(update_params, params[:id])
+    result = TicketService.new(current_user, action_name).update_ticket(update_params, params[:id])
     if result[:success]
       @ticket = result[:ticket]
       render @ticket, status: :ok
@@ -77,7 +77,7 @@ class TicketsController < ApplicationController
 
   def assign_agent
     # Admin assigns to agents
-    result = TicketService.new(@current_user, action_name).assign_ticket(assign_agent_params)
+    result = TicketService.new(current_user, action_name).assign_ticket(assign_agent_params)
     if result[:success]
       @ticket = result[:ticket]
       render @ticket, status: :ok
@@ -88,7 +88,7 @@ class TicketsController < ApplicationController
 
   def approve_ticket
     # Ticket is approved by admin only
-    result = TicketService.new(@current_user, action_name).approve(approve_params, params[:id])
+    result = TicketService.new(current_user, action_name).approve(approve_params, params[:id])
     if result[:success]
       @ticket = result[:ticket]
       render @ticket, status: :ok
@@ -100,7 +100,7 @@ class TicketsController < ApplicationController
   private
 
   def set_ticket
-    @ticket = @current_user.tickets.find_by(id: params[:id])
+    @ticket = current_user.tickets.find_by(id: params[:id])
     unless @ticket.present?
       render json: { error: "Ticket not found" }, status: :not_found
       return
@@ -125,6 +125,6 @@ class TicketsController < ApplicationController
   end
 
   def approve_params
-    params.permit(:ticket_id, :rejection_message, :status)
+    params.permit(:ticket_id, :rejection_message, :status, role: current_user.role)
   end
 end

@@ -4,13 +4,34 @@ class UserService
   end
 
   def call(user_params)
-    # pp user_params
-    @user = User.new( user_params )
-    # pp @user
-    if @user.save
-      { success: true, user: @user }
+    pp "user_params", user_params
+    pp user_params.class
+    pp user_params[:state]
+    
+    state = State.find_by(name: user_params[:state])
+    pp state
+    unless state.present?
+      pp "INSIDE ERROR"
+      return { success: false, message: "state is not included in the list!" }
+    end
+    city = City.find_by(name: user_params[:city], state_id: state.id)
+    pp city
+    unless city.present?
+      pp "INSIDE DOWN ERROR"
+      return {success: false, message: "City is not included in the list!"}
+    end
+    unless city.state_id==state.id
+      pp "INSIDE TRIPPLE ERROR"
+      return { success: false, message: "City is not in the correct state"}
+    end
+
+    user = User.new( user_params )
+    user.state_id = state.id
+    pp user
+    if user.save
+      { success: true, user: user }
     else
-      { success: false, user: @user }
+      { success: false, user: user }
     end
   end
 
@@ -36,7 +57,7 @@ class UserService
       return {success: false, message: "User not found"}
     end
     unless @user.is_active == false
-      return {success: false, message: "Your account is already active!"}
+      return {success: false, message: "This account is already active!"}
     end
     if @user.update(is_active: true)
       return {success: true, user: @user}

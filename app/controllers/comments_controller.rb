@@ -3,7 +3,7 @@ class CommentsController < ApplicationController
 
   def create
     @comment = @ticket.comments.new(comment_params)
-    @comment.author_id = @current_user.id
+    @comment.author_id = current_user.id
 
     
     if @comment.save
@@ -14,7 +14,7 @@ class CommentsController < ApplicationController
   end
 
   def index
-    if @current_user.role == "user"
+    if current_user.role == "user"
       @comments = @ticket.comments.where(is_public: true)
     else
       @comments = @ticket.comments.all
