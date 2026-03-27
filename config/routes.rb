@@ -62,4 +62,8 @@ Rails.application.routes.draw do
 
   # Delete specific Comment
   delete "/comments/:id", to: "comments#destroy"
+
+
+  post '/imports/states', to: 'imports#upload_states'
+  post '/imports/cities', to: 'imports#upload_cities'
 end
