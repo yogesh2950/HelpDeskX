@@ -8,14 +8,35 @@ class ActivityLogger
       return
     end
     begin
-      AuditLog.create(
-        user_id: current_user,
-        action: action,
-        model_type: type,
-        reference_id: ticket_id,
-        ticket_id: ticket_id,
-        changes_made: saved_changes.to_json
-      )
+      case action
+      when "create"
+        AuditLog.create(
+          user_id: current_user,
+          action: action,
+          model_type: type,
+          reference_id: ticket_id,
+          ticket_id: ticket_id,
+          changes_made: { message: "Ticket created!" }.to_json
+        )
+      when "update"
+        AuditLog.create(
+          user_id: current_user,
+          action: action,
+          model_type: type,
+          reference_id: ticket_id,
+          ticket_id: ticket_id,
+          changes_made: saved_changes.to_json
+        )
+      when "destroy"
+        AuditLog.create(
+          user_id: current_user,
+          action: action,
+          model_type: type,
+          reference_id: ticket_id,
+          ticket_id: ticket_id,
+          changes_made: { message: "Ticket deleted!" }.to_json
+        )
+      end
     rescue => e
       puts "Error occured while creating AuditLogs#{e.message}"
     end

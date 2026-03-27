@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_26_093659) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_27_064322) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -161,20 +161,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_26_093659) do
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "additional_email"
+    t.string "additional_email", null: false
     t.string "city"
+    t.uuid "city_id"
     t.datetime "created_at", null: false
     t.string "email"
     t.string "first_name", null: false
     t.boolean "is_active", default: true
     t.string "last_name", null: false
     t.string "mobile_no"
+    t.string "otp"
+    t.datetime "otp_timestamp"
     t.string "password_digest"
     t.string "role", default: "user"
     t.string "state"
     t.uuid "state_id"
     t.datetime "updated_at", null: false
     t.index ["city"], name: "index_users_on_city"
+    t.index ["city_id"], name: "index_users_on_city_id"
     t.index ["state_id"], name: "index_users_on_state_id"
   end
 
@@ -184,5 +188,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_26_093659) do
   add_foreign_key "tickets", "users"
   add_foreign_key "tickets", "users", column: "assigned_to"
   add_foreign_key "tickets", "users", column: "created_by"
+  add_foreign_key "users", "cities"
   add_foreign_key "users", "states"
 end

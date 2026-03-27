@@ -100,6 +100,11 @@ class TicketService
     unless @ticket.present?
       return { success: false, message: "Ticket not found!" }
     end
+    @auditted = AuditLog.where(ticket_id: @ticket.id)
+    @auditted.each do |audit|
+      audit.destroy
+    end
+    pp @auditted
     @ticket.action = @action
     @ticket.current_user = @current_user.id
     if @current_user.role == "admin"

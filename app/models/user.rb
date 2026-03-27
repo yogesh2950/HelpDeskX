@@ -3,7 +3,6 @@ class User < ApplicationRecord
   before_validation :downcase_email
   before_validation :downcase_city
   before_validation :strip_params
-  after_commit :send_otp_mail_job, on: :create
   has_many :tickets
   # has_many :comments
 
@@ -85,8 +84,18 @@ class User < ApplicationRecord
   #  end
   # end
 
-  def send_otp_mail_job
-    SendOtpJob.perform_later(self)
+  def generate_otp
+    self.otp = rand(1000..9999)
+    self.otp_timestamp = Time.current
+    save!
+  end
+
+  def valid_otp(input_otp)
+    unless self.otp == input_otp # && self.otp_timestamp > 10.minutes.ago
+      false
+      return
+    end
+    true
   end
 
 end
