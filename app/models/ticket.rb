@@ -39,9 +39,9 @@ class Ticket < ApplicationRecord
     filter = params[:sort] == "oldest" ? :asc : :desc
     order(created_at: filter)
   }
-  # scope :by_role, ->(role){ 
-  #   filter = role == "admin"? 
-  # }
+  scope :by_role, ->(role){ 
+    filter = role == "admin"? :Ticket.all : :current_user.tickets.all
+  }
   
   scope :order_by_priority, ->(params) {order( priority: params[:priority].to_sym)} 
 

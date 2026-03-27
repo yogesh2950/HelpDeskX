@@ -1,11 +1,11 @@
 class UsersController < ApplicationController
   before_action :set_user, only: [:show, :deactivate_user, :update]
   before_action :check_valid_user, only: [:update, :show, :deactivate_user]
-  skip_before_action :authorize_request, only: [:create, :login] 
+  skip_before_action :authorize_request, only: [:login] 
 
   def index
     if current_user.role == "admin"
-      users = User.all
+      users = User.all.where(is_active: "true")
     else
       users = User.where(id: current_user.id)
       # render @users, status: :ok
@@ -17,17 +17,30 @@ class UsersController < ApplicationController
     # @users = User.where(city: search_params[:city]) if search_params[:city].present?
     users  = users.where('mobile_no ILIKE ? OR city ILIKE ?', search_params[:mobile_no, :city]) if search_params[:mobile_no].present?
     users = users.where(role: search_params[:role]) if search_params[:role].present?
-    pp users
     @users = users
   end
   
   def create
+    unless current_user.role == "admin"
+      render json: {message: "You're not authorized"}, status: :unprocessable_entity
+      return
+    end
     result = UserService.new().call(user_params)
-    @user = result[:user]
+    # @user = result[:user]
+    # if result[:success]
+    #   render @user, status: :created
+    # else
+    #   render json: {message: @user.errors.full_messages}, status: :unprocessable_entity
+    # end
     if result[:success]
+      @user = result[:user]
       render @user, status: :created
     else
-      render json: {message: @user.errors.full_messages}, status: :unprocessable_entity
+      if result[:message].present?
+        render json: {message: result[:message]}, status: :unprocessable_entity
+      else
+        render json: {message: result[:user].errors.full_messages}, status: :unprocessable_entity
+      end
     end
   end
 
@@ -44,7 +57,7 @@ class UsersController < ApplicationController
   end
 
   def assign_role
-    if @current_user.admin?
+    if current_user.admin?
       @user = User.find_by(id: params[:id])
       
       if @user.update(set_agent_params)
@@ -67,7 +80,7 @@ class UsersController < ApplicationController
   end
 
   def activate_user 
-    result = UserService.new().activate(@current_user, active_user_params)
+    result = UserService.new().activate(current_user, active_user_params)
     if result[:success]
       render json: {message: "User Activated successfully."}, status: :ok
     else
@@ -80,7 +93,7 @@ class UsersController < ApplicationController
     if @user.present?
       if @user&.authenticate(params[:password])
         token = JsonWebToken.encode(user_id: @user.id)
-        render json: { message: "Login successful", token: token }, status: :created
+        render json: { message: "Login successful", token: token }, status: :ok
       else
         render json: { message: "Invalid email or password"}, status: :unauthorized
       end
@@ -92,7 +105,7 @@ class UsersController < ApplicationController
   private
 
   def user_params
-    params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city, :additional_email)
+    params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city, :additional_email, :state)
   end
   
   def set_agent_params
@@ -112,7 +125,7 @@ class UsersController < ApplicationController
   end
 
   def check_valid_user
-    unless @current_user.id == @user.id
+    unless current_user.id == @user.id
       render json: { message: "You are not authorized user." }, status: :forbidden
       return
     end

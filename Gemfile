@@ -2,22 +2,33 @@ source "https://rubygems.org"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.2"
-# Use pg as the database for Active Record
-# gem "pg", ">= 2.1"
+
+
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
-# Build JSON APIs with ease [https://github.com/rails/jbuilder]
-# gem "jbuilder"
+
+# Use pg as the database for Active Record
 gem "pg", "~> 1.1"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 gem "bcrypt", "~> 3.1.7"
 gem "jwt"
 #  gem "fiddle"
+
+# provides a simple domain-specific language (DSL) for generating JSON responses
+# Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
+
+# To debug
 gem 'pry'
 
+# Provides simple interface in rails to read & parse data from various spreadsheets 
+gem "roo", "~> 3.0.0"
+
+# previewing emails in the browser instead of actually sending them
 gem 'letter_opener'
+
+# Adapter to do job
 gem "good_job", "~> 4.11"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem

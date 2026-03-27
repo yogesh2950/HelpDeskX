@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_24_103548) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_26_093659) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -25,6 +25,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_24_103548) do
     t.datetime "updated_at", null: false
     t.uuid "user_id"
     t.index ["ticket_id"], name: "index_audit_logs_on_ticket_id"
+  end
+
+  create_table "cities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "district_code", null: false
+    t.string "name"
+    t.uuid "state_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["state_id"], name: "index_cities_on_state_id"
   end
 
   create_table "comments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -128,6 +137,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_24_103548) do
     t.index ["scheduled_at"], name: "index_good_jobs_on_scheduled_at", where: "(finished_at IS NULL)"
   end
 
+  create_table "states", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name"
+    t.string "state_code", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "tickets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "assigned_to"
     t.datetime "created_at", null: false
@@ -145,7 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_24_103548) do
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.string "additional_email", null: false
+    t.string "additional_email"
     t.string "city"
     t.datetime "created_at", null: false
     t.string "email"
@@ -155,13 +171,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_24_103548) do
     t.string "mobile_no"
     t.string "password_digest"
     t.string "role", default: "user"
+    t.string "state"
+    t.uuid "state_id"
     t.datetime "updated_at", null: false
     t.index ["city"], name: "index_users_on_city"
+    t.index ["state_id"], name: "index_users_on_state_id"
   end
 
   add_foreign_key "audit_logs", "tickets"
+  add_foreign_key "cities", "states"
   add_foreign_key "comments", "tickets"
   add_foreign_key "tickets", "users"
   add_foreign_key "tickets", "users", column: "assigned_to"
   add_foreign_key "tickets", "users", column: "created_by"
+  add_foreign_key "users", "states"
 end

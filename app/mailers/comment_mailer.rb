@@ -6,5 +6,4 @@ class CommentMailer < ApplicationMailer
     @ticket = @comment.ticket_id
     mail(to: @user.email,cc: @user.additional_email, subject: "Ticket Comment for #{@ticket}")
   end
-
 end
