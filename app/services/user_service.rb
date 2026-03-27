@@ -4,24 +4,17 @@ class UserService
   end
 
   def call(user_params)
-    pp "user_params", user_params
-    pp user_params.class
-    pp user_params[:state]
-    
     state = State.find_by(name: user_params[:state])
     pp state
     unless state.present?
-      pp "INSIDE ERROR"
       return { success: false, message: "state is not included in the list!" }
     end
     city = City.find_by(name: user_params[:city], state_id: state.id)
     pp city
     unless city.present?
-      pp "INSIDE DOWN ERROR"
       return {success: false, message: "City is not included in the list!"}
     end
     unless city.state_id==state.id
-      pp "INSIDE TRIPPLE ERROR"
       return { success: false, message: "City is not in the correct state"}
     end
 

@@ -5,20 +5,23 @@ json.auditted_logs @auditted do |log|
     json.user_id log.user_id
 
     temp = JSON.parse(log.changes_made)
-    arr = []
-    temp.each do |change, value|
-        if change == "created_at" || change == "updated_at"
-            break
+    if temp["message"]
+        json.message temp["message"]
+    else
+        arr = []
+        temp.each do |change, value|
+            if change == "created_at" || change == "updated_at"
+                next
+            end
+            # arr << "#{change} => from: #{value[0]}, to: #{value[1]}"
+            arr << {
+                field: change,
+                from: value[0],
+                to: value[1]
+            }
         end
-        # arr << "#{change} => from: #{value[0]}, to: #{value[1]}"
-        arr << {
-            field: change,
-            from: value[0],
-            to: value[1]
-        }
+        json.changes_made arr
     end
-    json.changes_made arr
-
     # what_changed = JSON.parse(log.changes_made)
     # pp what_changed               #hash
     # {

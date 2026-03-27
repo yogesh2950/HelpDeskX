@@ -7,8 +7,4 @@ class CommentsEmailService
     @comment = comment
     CommentMailer.comment_email(@user, @comment).deliver_now
   end
-
-  def send_otp(user)
-    CommentMailer.otp_email(user).deliver_now
-  end
 end

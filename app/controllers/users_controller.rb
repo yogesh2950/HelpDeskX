@@ -1,7 +1,7 @@
 class UsersController < ApplicationController
   before_action :set_user, only: [:show, :deactivate_user, :update]
   before_action :check_valid_user, only: [:update, :show, :deactivate_user]
-  skip_before_action :authorize_request, only: [:login] 
+  skip_before_action :authorize_request, only: [:login, :verify_otp] 
 
   def index
     if current_user.role == "admin"
@@ -91,18 +91,40 @@ class UsersController < ApplicationController
   def login
     @user = User.find_by(email: user_params[:email].downcase)
     if @user.present?
+      # calling model method
+      @user.generate_otp
+      
       if @user&.authenticate(params[:password])
-        token = JsonWebToken.encode(user_id: @user.id)
-        render json: { message: "Login successful", token: token }, status: :ok
+        # Calling otp job
+        SendOtpJob.perform_later(@user)
+        render json: { message: "Sending email..." }, status: :ok
       else
-        render json: { message: "Invalid email or password"}, status: :unauthorized
+        render json: { message: "Invalid email or password"}, status: :unprocessable_entity
       end
     else
       render json: {error: "user not found"}, status: :not_found
     end
   end
   
+  def verify_otp
+    @user = User.find_by(email: verify_params[:email].downcase)
+    pp @user
+    pp verify_params[:otp]
+    if @user&.valid_otp(verify_params[:otp])
+      pp "tokennnnnnnnnn"
+      token = JsonWebToken.encode(user_id: @user.id)
+      @user.update(otp: nil)
+      render json: { message: "Login successful", token: token }, status: :ok
+    else
+      render json: { message: "Login failed! Please try again" }, status: :unauthorized
+    end
+  end
+  
   private
+
+  def verify_params
+    params.permit(:email, :otp)
+  end
 
   def user_params
     params.permit(:first_name, :last_name, :email, :password, :password_confirmation, :mobile_no, :city, :additional_email, :state)

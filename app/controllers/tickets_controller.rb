@@ -4,16 +4,16 @@ class TicketsController < ApplicationController
   def show
     @auditted = AuditLog.where(ticket_id: @ticket.id).order(created_at: :desc)
     # pp @auditted
-    @auditted.each do |audit|
-      JSON.parse(audit.changes_made).each do |key, value|
-          if key == "title" || key == "description"
-            value.each do |string_title|
-              string_title = string_title&.truncate(10)
-              pp string_title
-            end
-          end
-      end
-    end
+    # @auditted.each do |audit|
+    #   JSON.parse(audit.changes_made).each do |key, value|
+    #       if key == "title" || key == "description"
+    #         value.each do |string_title|
+    #           string_title = string_title&.truncate(10)
+    #           pp string_title
+    #         end
+    #       end
+    #   end
+    # end
     render ticket: @ticket, status: :ok
   end
 

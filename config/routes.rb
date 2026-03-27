@@ -16,6 +16,9 @@ Rails.application.routes.draw do
   patch '/users/update/:id', to: "users#update"
   post "/login", to: "users#login"
   
+  # Verifying otp
+  post "/verify", to: "users#verify_otp"
+
   # Creating user
   post "/users", to: "users#create"
 
@@ -63,7 +66,9 @@ Rails.application.routes.draw do
   # Delete specific Comment
   delete "/comments/:id", to: "comments#destroy"
 
-
-  post '/imports/states', to: 'imports#upload_states'
-  post '/imports/cities', to: 'imports#upload_cities'
+  # Importing state csv
+  post '/imports/states', to: 'states#upload_states'
+  
+  # Importing city csv
+  post '/imports/cities', to: 'cities#upload_cities'
 end
