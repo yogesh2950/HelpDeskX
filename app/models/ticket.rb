@@ -5,6 +5,7 @@ class Ticket < ApplicationRecord
   belongs_to :user
   has_many :comments
   before_create :approval_request
+  before_save :set_sla_policy, if: :priority_changed?
   before_validation :strip_params
   has_many :audit_logs
   after_save :log_changes
@@ -66,4 +67,25 @@ class Ticket < ApplicationRecord
     # pp "Current User", current_user
     ActivityLogger.new().activity_log(saved_changes: saved_changes, type: self.class.name, action: action, current_user: current_user, ticket_id: self.id)
   end
+
+  def set_sla_policy
+    
+    case self.priority
+    when self.priority == "urgent"
+      SlaPolicy.response_time = self.created_at + 1.hours
+      SlaPolicy.resolution_time = self.created_at + 4.hours
+    when self.priority == "high"
+      SlaPolicy.response_time = self.created_at + 4.hours
+      SlaPolicy.resolution_time = self.created_at + 24.hours
+    when self.priority == "medium"
+      SlaPolicy.response_time = self.created_at + 8.hours
+      SlaPolicy.resolution_time = self.created_at + 48.hours
+    when self.priority == "low"
+      SlaPolicy.response_time = self.created_at + 24.hours
+      SlaPolicy.resolution_time = self.created_at + (24 * 5).hours
+    else
+      errors.add("Invalid priority")
+    end
+  end
+
 end

@@ -5,7 +5,7 @@ class UsersController < ApplicationController
 
   def index
     if current_user.role == "admin"
-      users = User.all.where(is_active: "true")
+      users = User.all.where(is_active: true)
     else
       users = User.where(id: current_user.id)
       # render @users, status: :ok

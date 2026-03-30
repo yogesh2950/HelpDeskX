@@ -8,12 +8,17 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
 
+
+  # To get all users
   get '/users', to: "users#index"
   
   #To activate user
   patch "/users/active", to: "users#activate_user"
   
+  # To update user
   patch '/users/update/:id', to: "users#update"
+
+  # To login/ send otp
   post "/login", to: "users#login"
   
   # Verifying otp
@@ -28,14 +33,20 @@ Rails.application.routes.draw do
   # Inactive user
   patch "/users/deactive/:id", to: "users#deactivate_user"
 
+  # Assiging roles [admin, user, agent]
   patch "/assign-role/:id", to: "users#assign_role"
 
 
-
+  
+  # Create ticket
   post "/tickets", to: "tickets#create"
+
+  # get specific ticket
   get "/tickets/:id", to: "tickets#show"
+  
+  # To delete ticket
   delete "/tickets/:id", to: "tickets#destroy"
-  # get "/unassigned", to: "tickets#unassigned"
+  # get "/unassigned", to: "tickets#unassigned"           # I'm using filter to ticket
 
   # get all tickets
   get "/tickets", to: "tickets#index"
