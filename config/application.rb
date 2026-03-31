@@ -12,6 +12,19 @@ module HelpDeskX
     config.load_defaults 8.1
 
     config.active_job.queue_adapter = :good_job
+
+    # --- GoodJob Cron Configuration ---
+    config.good_job.enable_cron = true
+    config.good_job.cron = {
+      frequent_task: {
+        # This cron expression means "at every 15th minute" (e.g., :00, :15, :30, :45)
+        cron: "*/15 * * * *",
+        class: "DeleteOtpFifteenMinJob", # Reference the job class as a string
+        # Optional: Add description and other ActiveJob properties (like priority)
+        description: "Enqueues DeleteOtpFifteenMinJob every 15 minutes",
+        # set: { priority: -10 }
+      }
+    }
     
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.

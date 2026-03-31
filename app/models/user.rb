@@ -33,8 +33,8 @@ class User < ApplicationRecord
     "telangana": "TG"
   }, validate: true
 
-  validates :first_name, presence: true, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }, on: :create
-  validates :last_name, presence: true, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 50 }, on: :create
+  validates :first_name, presence: true, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 25 }, on: :create
+  validates :last_name, presence: true, format: { with: /\A[a-zA-Z\s]+\z/, message: "only allows letters and spaces" }, length: { maximum: 25 }, on: :create
   validates :mobile_no, presence: true, uniqueness: true, length: { is: 10 }, numericality: true
   validates :email, presence: true, uniqueness: true, format: { with: /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2,})\z/i }, on: :create
   validates :additional_email, presence: true, format: { with: /\A([^@\s]+)@((?:[-a-z0-9]+\.)+[a-z]{2,})\z/i }, on: :create
@@ -84,18 +84,18 @@ class User < ApplicationRecord
   #  end
   # end
 
-  def generate_otp
-    self.otp = rand(1000..9999)
-    self.otp_timestamp = Time.current
-    save!
-  end
+  # def generate_otp
+  #   self.otp = rand(1000..9999)
+  #   self.otp_timestamp = Time.current
+  #   save!
+  # end
 
-  def valid_otp(input_otp)
-    unless self.otp == input_otp # && self.otp_timestamp > 10.minutes.ago
-      false
-      return
-    end
-    true
-  end
+  # def valid_otp(input_otp)
+  #   unless self.otp == input_otp # && self.otp_timestamp > 10.minutes.ago
+  #     false
+  #     return
+  #   end
+  #   true
+  # end
 
 end

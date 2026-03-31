@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  otp: MyString
+  integer: MyString
+  timestamp: MyString
+  datetime: MyString
+  user_id: MyString
+  uuid: MyString
+
+two:
+  otp: MyString
+  integer: MyString
+  timestamp: MyString
+  datetime: MyString
+  user_id: MyString
+  uuid: MyString

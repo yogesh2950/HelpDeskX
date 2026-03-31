@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_30_125654) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_31_090605) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -138,11 +138,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_125654) do
     t.index ["scheduled_at"], name: "index_good_jobs_on_scheduled_at", where: "(finished_at IS NULL)"
   end
 
+  create_table "otps", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "otp"
+    t.datetime "timestamp"
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["otp", "user_id"], name: "index_otps_on_otp_and_user_id", unique: true
+    t.index ["user_id"], name: "index_otps_on_user_id"
+  end
+
   create_table "sla_policies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "priority"
-    t.datetime "resolution_time"
-    t.datetime "response_time"
+    t.integer "resolution_time"
+    t.integer "response_time"
     t.datetime "updated_at", null: false
   end
 
@@ -159,13 +169,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_125654) do
     t.datetime "created_at", null: false
     t.uuid "created_by"
     t.string "description"
-    t.datetime "first_response_at"
+    t.integer "first_response_at"
     t.boolean "is_approval_required", default: false
     t.boolean "is_assigned", default: false
     t.integer "priority"
     t.text "rejection_message"
-    t.datetime "resolved_at"
-    t.datetime "sla_expires_at"
+    t.integer "resolved_at"
+    t.integer "sla_expires_at"
     t.uuid "sla_policies_id"
     t.string "status", default: "open"
     t.string "title"
@@ -185,8 +195,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_125654) do
     t.boolean "is_active", default: true
     t.string "last_name", null: false
     t.string "mobile_no"
-    t.string "otp"
-    t.datetime "otp_timestamp"
     t.string "password_digest"
     t.string "role", default: "user"
     t.string "state"
@@ -200,6 +208,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_30_125654) do
   add_foreign_key "audit_logs", "tickets"
   add_foreign_key "cities", "states"
   add_foreign_key "comments", "tickets"
+  add_foreign_key "otps", "users"
   add_foreign_key "tickets", "sla_policies", column: "sla_policies_id"
   add_foreign_key "tickets", "users"
   add_foreign_key "tickets", "users", column: "assigned_to"
