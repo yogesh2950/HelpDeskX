@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_27_064322) do
+ActiveRecord::Schema[8.1].define(version: 2026_03_30_125654) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -33,6 +33,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_27_064322) do
     t.string "name"
     t.uuid "state_id", null: false
     t.datetime "updated_at", null: false
+    t.index ["district_code"], name: "index_cities_on_district_code", unique: true
     t.index ["state_id"], name: "index_cities_on_state_id"
   end
 
@@ -137,11 +138,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_27_064322) do
     t.index ["scheduled_at"], name: "index_good_jobs_on_scheduled_at", where: "(finished_at IS NULL)"
   end
 
+  create_table "sla_policies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "priority"
+    t.datetime "resolution_time"
+    t.datetime "response_time"
+    t.datetime "updated_at", null: false
+  end
+
   create_table "states", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name"
     t.string "state_code", null: false
     t.datetime "updated_at", null: false
+    t.index ["state_code"], name: "index_states_on_state_code", unique: true
   end
 
   create_table "tickets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -149,14 +159,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_27_064322) do
     t.datetime "created_at", null: false
     t.uuid "created_by"
     t.string "description"
+    t.datetime "first_response_at"
     t.boolean "is_approval_required", default: false
     t.boolean "is_assigned", default: false
     t.integer "priority"
     t.text "rejection_message"
+    t.datetime "resolved_at"
+    t.datetime "sla_expires_at"
+    t.uuid "sla_policies_id"
     t.string "status", default: "open"
     t.string "title"
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
+    t.index ["sla_policies_id"], name: "index_tickets_on_sla_policies_id"
     t.index ["user_id"], name: "index_tickets_on_user_id"
   end
 
@@ -185,6 +200,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_27_064322) do
   add_foreign_key "audit_logs", "tickets"
   add_foreign_key "cities", "states"
   add_foreign_key "comments", "tickets"
+  add_foreign_key "tickets", "sla_policies", column: "sla_policies_id"
   add_foreign_key "tickets", "users"
   add_foreign_key "tickets", "users", column: "assigned_to"
   add_foreign_key "tickets", "users", column: "created_by"
