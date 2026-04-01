@@ -6,11 +6,12 @@ class Ticket < ApplicationRecord
   belongs_to :sla_policy
   has_many :comments
   before_create :approval_request
-  # before_save :set_sla_policy, if: :will_save_change_to_priority?
-  # after_create :set_sla_policy
   before_validation :strip_params
   has_many :audit_logs
   after_save :log_changes
+  before_save :set_resolved_at, if: :will_save_change_to_status?
+  after_commit :validate_sla_policy, if: :will_save_change_to_status?
+  
 
   enum :status, { 
     open: "open", 
@@ -69,17 +70,14 @@ class Ticket < ApplicationRecord
     ActivityLogger.new().activity_log(saved_changes: saved_changes, type: self.class.name, action: action, current_user: current_user, ticket_id: self.id)
   end
 
-  def set_sla_policy
-    pp "inside model"
-    
-    @policy = SlaPolicy.find_by(priority: self.priority)
-    self.sla_policy = @policy
-    self.sla_policies_id = @policy.id
-
-    initial_time = self.created_at.to_hours
-
-    self.first_response_at = initial_time + @policy.response_time
-    self.sla_expires_at = initial_time + @policy.resolution_time
+  def set_resolved_at
+    # Only set the timestamp if the status changed TO 'resolved'
+    if status == "resolved" || status == "closed"
+      self.resolved_at = Time.current
+    end
   end
 
+  def validate_sla_policy
+    ValidateSlaJob.perform_later(self)
+  end
 end

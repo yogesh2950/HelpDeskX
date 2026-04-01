@@ -14,15 +14,33 @@ class TicketService
       @ticket = @current_user.tickets.new(ticket_params)
       @ticket.created_by = @current_user.id
 
+      # Extra validation for taking boolean true/false instead truthy/falsy values
       unless ticket_params[:is_approval_required].present? == true || ticket_params[:is_approval_required].present? == false
         return { success: false, message: "is_approval_required must be true or false" }
       end
 
       @ticket.action = @action
       @ticket.current_user = @current_user.id
+
+      policy = SlaPolicy.find_by(priority: @ticket.priority_before_type_cast)
+      pp policy
+      unless policy.present?
+        return { success: false, message: "Priority is invalid! Please enter again" }
+      end
+
+      @ticket.sla_policy = policy
+      # @ticket.sla_policies_id = policy.id
+
+      initial_time = Time.current.hour
+      pp initial_time.hours.from_now.class
       
-      set_sla_policy(@ticket)
-      if @ticket.save
+      @ticket.first_response_at = (initial_time.hours + policy.response_time.hours).from_now
+      pp @ticket.first_response_at
+   
+      @ticket.sla_expires_at = (initial_time.hours + policy.resolution_time.hours).from_now
+      pp @ticket.sla_expires_at
+  
+      if @ticket.save 
         { success: true, ticket: @ticket }
       else
         { success: false, ticket: @ticket }
@@ -204,34 +222,5 @@ class TicketService
     end
   end
 
-  def set_sla_policy(ticket)
-    ticket_priority = ticket.priority
-    
-    case ticket_priority
-    when "low"
-      ticket_priority = 0
-    when "medium"
-      ticket_priority = 1
-    when "high"
-      ticket_priority = 2
-    when "urgent"
-      ticket_priority = 3
-    end
-
-    pp ticket_priority
-    pp "inside method"
-    @policy = SlaPolicy.find_by(priority: ticket_priority)
-    pp @policy
-    
-    # ticket.sla_policy = @policy
-    # ticket.sla_policies_id = @policy.id
-
-    initial_time = Time.current.hour
-    pp initial_time
-
-    ticket.first_response_at = initial_time + @policy.response_time
-    pp ticket.first_response_at
-    ticket.sla_expires_at = initial_time + @policy.resolution_time
-    pp ticket.sla_expires_at
-  end
+  
 end

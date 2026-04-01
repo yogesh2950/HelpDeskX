@@ -94,11 +94,25 @@ class UsersController < ApplicationController
       if @user&.authenticate(params[:password])
 
         # Calling Otp model method
-        @otp_record = Otp.generate_otp(@user.id)
+        # @otp_record = Otp.generate_otp(@user.id)
+
+        # If same user has sent same otp after retrying
+        one_time_pass = rand(1000..9999)
+        begin
+          @otp_record = @user.otps.new(otp: one_time_pass, user_id: @user.id, timestamp: Time.current)
+          @otp_record.save
+        rescue ActiveRecord::RecordNotUnique
+          pp "Retrying OTP"
+          one_time_pass = rand(1000..9999)
+          @otp_record = Otp.find_by(user_id: @user.id)
+          @otp_record.update(otp: one_time_pass) if @otp_record
+          @otp_record.save
+        end
+        pp "SAVED"
 
         # Calling otp job
         SendOtpJob.perform_later(@user, @otp_record.otp)
-          render json: { message: "Sending email..." }, status: :ok
+        render json: { message: "Sending email..." }, status: :ok
       else
         render json: { message: "Invalid email or password"}, status: :unprocessable_entity
       end
@@ -109,9 +123,14 @@ class UsersController < ApplicationController
   
   def verify_otp
     @user = User.find_by(email: verify_params[:email].downcase)
-    @otp = Otp.find_by(user_id: @user.id)
 
-    if @otp.valid_otp(verify_params[:otp])
+    unless @user.present?
+      render json: { message: "User not found!" }, status: :unprocessable_entity
+      return
+    end
+
+    @otp = Otp.find_by(user_id: @user.id)
+    if @otp&.valid_otp(verify_params[:otp])
       token = JsonWebToken.encode(user_id: @user.id)
       render json: { message: "Login successful", token: token }, status: :ok
     else
