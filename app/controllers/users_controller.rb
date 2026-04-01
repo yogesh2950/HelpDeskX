@@ -91,13 +91,14 @@ class UsersController < ApplicationController
   def login
     @user = User.find_by(email: user_params[:email].downcase)
     if @user.present?
-      # calling model method
-      @user.generate_otp
-      
       if @user&.authenticate(params[:password])
+
+        # Calling Otp model method
+        @otp_record = Otp.generate_otp(@user.id)
+
         # Calling otp job
-        SendOtpJob.perform_later(@user)
-        render json: { message: "Sending email..." }, status: :ok
+        SendOtpJob.perform_later(@user, @otp_record.otp)
+          render json: { message: "Sending email..." }, status: :ok
       else
         render json: { message: "Invalid email or password"}, status: :unprocessable_entity
       end
@@ -108,16 +109,15 @@ class UsersController < ApplicationController
   
   def verify_otp
     @user = User.find_by(email: verify_params[:email].downcase)
-    pp @user
-    pp verify_params[:otp]
-    if @user&.valid_otp(verify_params[:otp])
-      pp "tokennnnnnnnnn"
+    @otp = Otp.find_by(user_id: @user.id)
+
+    if @otp.valid_otp(verify_params[:otp])
       token = JsonWebToken.encode(user_id: @user.id)
-      @user.update(otp: nil)
       render json: { message: "Login successful", token: token }, status: :ok
     else
       render json: { message: "Login failed! Please try again" }, status: :unauthorized
     end
+  
   end
   
   private

@@ -367,6 +367,9 @@ GEM
       base64
       websocket-extensions (>= 0.1.0)
     websocket-extensions (0.1.5)
+    working_hours (1.5.0)
+      activesupport (>= 7.0)
+      tzinfo
     zeitwerk (2.7.5)
 
 PLATFORMS
@@ -403,6 +406,7 @@ DEPENDENCIES
   solid_queue
   thruster
   tzinfo-data
+  working_hours
 
 BUNDLED WITH
    2.6.7

@@ -3,9 +3,11 @@ class Ticket < ApplicationRecord
   attr_accessor :current_user
 
   belongs_to :user
+  belongs_to :sla_policy
   has_many :comments
   before_create :approval_request
-  before_save :set_sla_policy, if: :priority_changed?
+  # before_save :set_sla_policy, if: :will_save_change_to_priority?
+  # after_create :set_sla_policy
   before_validation :strip_params
   has_many :audit_logs
   after_save :log_changes
@@ -43,7 +45,6 @@ class Ticket < ApplicationRecord
   scope :by_role, ->(role){ 
     filter = role == "admin"? :Ticket.all : :current_user.tickets.all
   }
-  
   scope :order_by_priority, ->(params) {order( priority: params[:priority].to_sym)} 
 
 
@@ -69,23 +70,16 @@ class Ticket < ApplicationRecord
   end
 
   def set_sla_policy
+    pp "inside model"
     
-    case self.priority
-    when self.priority == "urgent"
-      SlaPolicy.response_time = self.created_at + 1.hours
-      SlaPolicy.resolution_time = self.created_at + 4.hours
-    when self.priority == "high"
-      SlaPolicy.response_time = self.created_at + 4.hours
-      SlaPolicy.resolution_time = self.created_at + 24.hours
-    when self.priority == "medium"
-      SlaPolicy.response_time = self.created_at + 8.hours
-      SlaPolicy.resolution_time = self.created_at + 48.hours
-    when self.priority == "low"
-      SlaPolicy.response_time = self.created_at + 24.hours
-      SlaPolicy.resolution_time = self.created_at + (24 * 5).hours
-    else
-      errors.add("Invalid priority")
-    end
+    @policy = SlaPolicy.find_by(priority: self.priority)
+    self.sla_policy = @policy
+    self.sla_policies_id = @policy.id
+
+    initial_time = self.created_at.to_hours
+
+    self.first_response_at = initial_time + @policy.response_time
+    self.sla_expires_at = initial_time + @policy.resolution_time
   end
 
 end

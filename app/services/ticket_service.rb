@@ -20,7 +20,8 @@ class TicketService
 
       @ticket.action = @action
       @ticket.current_user = @current_user.id
-
+      
+      set_sla_policy(@ticket)
       if @ticket.save
         { success: true, ticket: @ticket }
       else
@@ -203,5 +204,34 @@ class TicketService
     end
   end
 
-  
+  def set_sla_policy(ticket)
+    ticket_priority = ticket.priority
+    
+    case ticket_priority
+    when "low"
+      ticket_priority = 0
+    when "medium"
+      ticket_priority = 1
+    when "high"
+      ticket_priority = 2
+    when "urgent"
+      ticket_priority = 3
+    end
+
+    pp ticket_priority
+    pp "inside method"
+    @policy = SlaPolicy.find_by(priority: ticket_priority)
+    pp @policy
+    
+    # ticket.sla_policy = @policy
+    # ticket.sla_policies_id = @policy.id
+
+    initial_time = Time.current.hour
+    pp initial_time
+
+    ticket.first_response_at = initial_time + @policy.response_time
+    pp ticket.first_response_at
+    ticket.sla_expires_at = initial_time + @policy.resolution_time
+    pp ticket.sla_expires_at
+  end
 end
