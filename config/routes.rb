@@ -86,4 +86,7 @@ Rails.application.routes.draw do
 
   # Viewing all tickets sla_policies
   get '/tickets/view/sla-policies', to: 'sla_policies#index'
+
+  # Viewing agent specific tickets sla_policies
+  get '/tickets/view/sla-policies/:id', to: 'sla_policies#show'
 end

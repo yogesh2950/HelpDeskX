@@ -31,16 +31,22 @@ class TicketService
       @ticket.sla_policy = policy
       # @ticket.sla_policies_id = policy.id
 
-      initial_time = Time.current.hour
-      pp initial_time.hours.from_now.class
+      # initial_time = Time.current.hour
+      # pp initial_time.hours.from_now.class
       
-      @ticket.first_response_at = (initial_time.hours + policy.response_time.hours).from_now
-      pp @ticket.first_response_at
+      # @ticket.first_response_at = (initial_time + policy.response_time.hours)
+      # pp @ticket.first_response_at
    
-      @ticket.sla_expires_at = (initial_time.hours + policy.resolution_time.hours).from_now
-      pp @ticket.sla_expires_at
+      # @ticket.sla_expires_at = (initial_time + policy.resolution_time.hours)
+      # pp @ticket.sla_expires_at
   
       if @ticket.save 
+        initial_time = @ticket.created_at
+
+        @ticket.first_response_at = (initial_time + policy.response_time.hours)
+        @ticket.sla_expires_at = (initial_time + policy.resolution_time.hours)
+
+        @ticket.save
         { success: true, ticket: @ticket }
       else
         { success: false, ticket: @ticket }

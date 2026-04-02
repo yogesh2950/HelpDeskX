@@ -10,7 +10,7 @@ class Ticket < ApplicationRecord
   has_many :audit_logs
   after_save :log_changes
   before_save :set_resolved_at, if: :will_save_change_to_status?
-  after_commit :validate_sla_policy, if: :will_save_change_to_status?
+  before_save :validate_sla_policy, if: :will_save_change_to_status?
   
 
   enum :status, { 
@@ -35,6 +35,7 @@ class Ticket < ApplicationRecord
   validates :priority, presence: true
   validates :rejection_message, presence: true, if: :rejected?
   validates :is_approval_required, inclusion: { in: [true, false] }
+  
   
   # scope :name, ->{where (:attribute => value)}
   scope :by_status, ->(params){ where(status: params[:status]) }
@@ -78,6 +79,21 @@ class Ticket < ApplicationRecord
   end
 
   def validate_sla_policy
-    ValidateSlaJob.perform_later(self)
+    unless status == "resolved" || status == "closed"
+      # render json: { message: "Ticket is not resolved or closed" }
+      return false
+    end
+
+    if self.resolved_at <= self.sla_expires_at
+      puts "TRUE"
+      puts "Within Time"
+      self.within_time = 1
+      self.breach_time = 0
+    else
+      puts "FALSE"
+      puts "Sla Breach"
+      self.breach_time = 1
+      self.within_time = 0
+    end
   end
 end
