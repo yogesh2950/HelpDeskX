@@ -1,5 +1,5 @@
 class AddSlaPolicyReferencesToTickets < ActiveRecord::Migration[8.1]
   def change
-    add_reference :tickets, :sla_policies, foreign_key: true, type: :uuid
+    add_reference :tickets, :sla_policy, foreign_key: true, type: :uuid
   end
 end

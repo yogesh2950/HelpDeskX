@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_31_090605) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_01_125738) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -166,22 +166,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_090605) do
 
   create_table "tickets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "assigned_to"
+    t.integer "breach_time"
     t.datetime "created_at", null: false
     t.uuid "created_by"
     t.string "description"
-    t.integer "first_response_at"
+    t.datetime "first_response_at"
     t.boolean "is_approval_required", default: false
     t.boolean "is_assigned", default: false
     t.integer "priority"
     t.text "rejection_message"
-    t.integer "resolved_at"
-    t.integer "sla_expires_at"
-    t.uuid "sla_policies_id"
+    t.datetime "resolved_at"
+    t.datetime "sla_expires_at"
+    t.uuid "sla_policy_id"
     t.string "status", default: "open"
     t.string "title"
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
-    t.index ["sla_policies_id"], name: "index_tickets_on_sla_policies_id"
+    t.integer "within_time"
+    t.index ["sla_policy_id"], name: "index_tickets_on_sla_policy_id"
     t.index ["user_id"], name: "index_tickets_on_user_id"
   end
 
@@ -209,7 +211,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_31_090605) do
   add_foreign_key "cities", "states"
   add_foreign_key "comments", "tickets"
   add_foreign_key "otps", "users"
-  add_foreign_key "tickets", "sla_policies", column: "sla_policies_id"
+  add_foreign_key "tickets", "sla_policies"
   add_foreign_key "tickets", "users"
   add_foreign_key "tickets", "users", column: "assigned_to"
   add_foreign_key "tickets", "users", column: "created_by"

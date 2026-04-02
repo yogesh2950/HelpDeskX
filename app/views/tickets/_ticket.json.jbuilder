@@ -11,6 +11,6 @@ json.assigned_to ticket.assigned_to if ticket.assigned_to.present?
 json.rejection_message ticket.rejection_message if ticket.rejection_message.present?
 json.created_at ticket.created_at.to_date
 json.first_response_at ticket.first_response_at
-json.sla_expired_at ticket.sla_expired_at
+json.sla_expired_at ticket.sla_expires_at
 json.resolved_at ticket.resolved_at
-json.sla_policies_id ticket.sla_policies_id
+json.sla_policies_id ticket.sla_policy_id

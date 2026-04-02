@@ -13,7 +13,6 @@ module HelpDeskX
 
     config.active_job.queue_adapter = :good_job
 
-    # --- GoodJob Cron Configuration ---
     config.good_job.enable_cron = true
     config.good_job.cron = {
       frequent_task: {
@@ -36,7 +35,8 @@ module HelpDeskX
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # config.time_zone = "Central Time (US & Canada)"   # UTC
+    config.time_zone = 'Kolkata'                        # IST
     # config.eager_load_paths << Rails.root.join("extras")
 
     config.generators do |g|

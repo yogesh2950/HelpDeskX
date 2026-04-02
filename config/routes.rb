@@ -82,4 +82,8 @@ Rails.application.routes.draw do
   
   # Importing city csv
   post '/imports/cities', to: 'cities#upload_cities'
+
+
+  # Viewing all tickets sla_policies
+  get '/tickets/view/sla-policies', to: 'sla_policies#index'
 end
