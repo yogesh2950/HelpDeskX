@@ -11,6 +11,13 @@ module ActiveSupport
         email: "sahil@gmail.com",
         password: "Sahil@05"
       }
+      
+      
+      post "/verify",
+      params: {
+        email: "sahil@gmail.com",
+        otp: 
+      }
     end
 
     def user_token

@@ -23,7 +23,7 @@ module HelpDeskX
         description: "Enqueues DeleteOtpFifteenMinJob every 15 minutes",
         # set: { priority: -10 }
       }
-    }
+    } 
     
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
