@@ -166,13 +166,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_125738) do
 
   create_table "tickets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "assigned_to"
-    t.boolean "breach_time"
+    t.integer "breach_time_diff"
     t.datetime "created_at", null: false
     t.uuid "created_by"
     t.string "description"
     t.datetime "first_response_at"
     t.boolean "is_approval_required", default: false
     t.boolean "is_assigned", default: false
+    t.boolean "is_within_time"
     t.integer "priority"
     t.text "rejection_message"
     t.datetime "resolved_at"
@@ -182,7 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_125738) do
     t.string "title"
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
-    t.boolean "within_time"
+    t.integer "within_time_diff"
     t.index ["sla_policy_id"], name: "index_tickets_on_sla_policy_id"
     t.index ["user_id"], name: "index_tickets_on_user_id"
   end
