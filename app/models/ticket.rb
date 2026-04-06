@@ -74,7 +74,7 @@ class Ticket < ApplicationRecord
   def set_resolved_at
     # Only set the timestamp if the status changed TO 'resolved'
     if status == "resolved" || status == "closed"
-      self.resolved_at = Time.current
+      self.resolved_at ||= Time.current
     end
   end
 
@@ -89,13 +89,15 @@ class Ticket < ApplicationRecord
       puts "Within Time"
       pp sla_expires_at.class
       pp resolved_at.class
-      self.within_time_diff = self.sla_expires_at - self.resolved_at
+      # self.within_time_diff = self.sla_expires_at - self.resolved_at
+      self.within_time_diff = (self.sla_expires_at - self.resolved_at)
       pp self.within_time_diff.seconds
       self.is_within_time = 1
     else
       puts "FALSE"
       puts "Sla Breach"
-      self.breach_time_diff = self.resolved_at - self.sla_expires_at.hour
+      # self.breach_time_diff = self.resolved_at - self.sla_expires_at.hour
+      self.breach_time_diff = (self.resolved_at - self.sla_expires_at)
       pp self.breach_time_diff
       self.is_within_time = 0
     end

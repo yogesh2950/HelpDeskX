@@ -35,10 +35,11 @@ class UsersTest < ActionDispatch::IntegrationTest
       "password": "12345678",
       "password_confirmation": "12345678",
       "mobile_no": "9876543210",
-      "city": "Pune",
+      "city": "pune",
+      "state": "maharashtra",
       "additional_email": "teamlead@gmail.com"
     },
-    headers: {}
+    headers: {Authorization: "Bearer #{admin_token}"}
     
     res = JSON.parse(response.body)
     # pp res
@@ -444,3 +445,106 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 end
 
+
+
+test "ticket resolved within SLA" do
+    ticket = Ticket.create!(
+      title: "Test Ticket",
+      description: "Test Desc",
+      priority: "high",
+      user: @agent,
+      sla_policy: @sla_policy,
+      sla_expires_at: 2.hours.from_now,
+      is_approval_required: false
+    )
+
+    ticket.update!(status: "resolved")
+
+    assert_equal true, ticket.reload.is_within_time
+    assert ticket.within_time_diff.present?
+    assert_nil ticket.breach_time_diff
+  end
+  test "ticket breached SLA" do
+    ticket = Ticket.create!(
+      title: "Late Ticket",
+      description: "Late Desc",
+      priority: "high",
+      user: @agent,
+      sla_policy: @sla_policy,
+      sla_expires_at: 1.hour.ago,
+      is_approval_required: false
+    )
+
+    ticket.update!(status: "resolved")
+
+    assert_equal false, ticket.reload.is_within_time
+    assert ticket.breach_time_diff.present?
+    assert_nil ticket.within_time_diff
+  end
+  test "sla calculation runs only on status change" do
+    ticket = Ticket.create!(
+      title: "Status Test",
+      description: "Test",
+      priority: "medium",
+      user: @agent,
+      sla_policy: @sla_policy,
+      sla_expires_at: 1.hour.from_now,
+      is_approval_required: false
+    )
+
+    # Update without status change
+    ticket.update!(title: "Updated Title")
+
+    assert_nil ticket.is_within_time
+  end
+  test "admin can view SLA summary" do
+    ticket = Ticket.create!(
+      title: "Admin Ticket",
+      description: "Test",
+      priority: "low",
+      user: @agent,
+      sla_policy: @sla_policy,
+      sla_expires_at: 1.hour.from_now,
+      is_approval_required: false
+    )
+
+    ticket.update!(status: "resolved")
+
+    # simulate login
+    sign_in_as(@admin)
+
+    get "/sla_policies"
+
+    assert_response :success
+
+    body = JSON.parse(response.body)
+
+    assert body["total_tickets"] >= 1
+    assert body["within_time"] >= 0
+    assert body["breached_time"] >= 0
+  end
+  test "admin can view agent SLA stats" do
+    ticket = Ticket.create!(
+      title: "Agent Ticket",
+      description: "Test",
+      priority: "urgent",
+      user: @agent,
+      assigned_to: @agent.id,
+      sla_policy: @sla_policy,
+      sla_expires_at: 1.hour.from_now,
+      is_approval_required: false
+    )
+
+    ticket.update!(status: "resolved")
+
+    sign_in_as(@admin)
+
+    get "/sla_policies/#{@agent.id}"
+
+    assert_response :success
+
+    body = JSON.parse(response.body)
+
+    assert body["summary"]["total_tickets"] >= 1
+    assert body["tickets_resolved_by_priority"]["urgent"] >= 1
+  end
