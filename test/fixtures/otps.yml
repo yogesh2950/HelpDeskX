@@ -1,17 +1,26 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  otp: MyString
-  integer: MyString
+  otp: "1234"
   timestamp: MyString
-  datetime: MyString
-  user_id: MyString
-  uuid: MyString
+  user_id: "54bd6619-b849-47de-9852-81212679fe3f"
 
 two:
-  otp: MyString
-  integer: MyString
+  otp: "5678"
   timestamp: MyString
-  datetime: MyString
-  user_id: MyString
-  uuid: MyString
+  user_id: "2a7c6ea5-7351-477f-826b-1123b99a8ee0"
+
+three:
+  otp: "2222"
+  timestamp: MyString
+  user_id: "5bda275c-2598-45ec-b407-ed55ab770cfe"
+
+four:
+  otp: "4444"
+  timestamp: MyString
+  user_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
+
+five:
+  otp: "5555"
+  timestamp: MyString
+  user_id: "7afab995-c747-41ae-a118-656578f6648e"

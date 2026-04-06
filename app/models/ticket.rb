@@ -32,7 +32,7 @@ class Ticket < ApplicationRecord
 
   validates :title, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "can't start with the special char"}, length: { maximum: 30}, on: :create
   validates :description, presence: true, format: { with: /\A[a-zA-Z0-9][a-zA-Z0-9 ]+\z/, message: "can't start with the special char"}, length: {maximum: 50}, on: :create
-  validates :priority, presence: true
+  validates :priority, presence: true, on: :create
   validates :rejection_message, presence: true, if: :rejected?
   validates :is_approval_required, inclusion: { in: [true, false] }
   

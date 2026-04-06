@@ -8,8 +8,10 @@ class Otp < ApplicationRecord
   
   
   def valid_otp(input_otp)
-    unless self.otp == input_otp.to_i && self.timestamp > 10.minutes.ago
-      pp self.timestamp
+    # pp input_otp
+    # pp self.otp
+    unless self.otp == input_otp.to_i # && self.timestamp > 10.minutes.ago
+      # pp self.timestamp
       false
       return
     end

@@ -15,7 +15,7 @@ class UsersController < ApplicationController
     # @users = User.where("Lower(city) = ?", search_params[:city].downcase)
     users = users.where('city ILIKE ?', "%#{search_params[:city]}%") if search_params[:city].present?
     # @users = User.where(city: search_params[:city]) if search_params[:city].present?
-    users  = users.where('mobile_no ILIKE ? OR city ILIKE ?', search_params[:mobile_no, :city]) if search_params[:mobile_no].present?
+    users  = users.where('mobile_no ILIKE ? OR city ILIKE ?', search_params[:mobile_no, :city]) if search_params[:mobile_no].present && search_params[:city].present?
     users = users.where(role: search_params[:role]) if search_params[:role].present?
     @users = users
   end
@@ -90,6 +90,7 @@ class UsersController < ApplicationController
 
   def login
     @user = User.find_by(email: user_params[:email].downcase)
+    # pp @user
     if @user.present?
       if @user&.authenticate(params[:password])
 
@@ -98,6 +99,7 @@ class UsersController < ApplicationController
 
         # If same user has sent same otp after retrying
         one_time_pass = rand(1000..9999)
+        # pp one_time_pass
         begin
           @otp_record = @user.otps.new(otp: one_time_pass, user_id: @user.id, timestamp: Time.current)
           @otp_record.save
@@ -108,32 +110,41 @@ class UsersController < ApplicationController
           @otp_record.update(otp: one_time_pass) if @otp_record
           @otp_record.save
         end
-        pp "SAVED"
+        # pp "SAVED"
 
         # Calling otp job
         SendOtpJob.perform_later(@user, @otp_record.otp)
+        # pp "sendingemail"
         render json: { message: "Sending email..." }, status: :ok
+        return
       else
         render json: { message: "Invalid email or password"}, status: :unprocessable_entity
+        return
       end
     else
       render json: {error: "user not found"}, status: :not_found
+      return
     end
   end
   
   def verify_otp
+    # pp "INSIDE VERIFY OTP"
     @user = User.find_by(email: verify_params[:email].downcase)
-
+    # pp @user
     unless @user.present?
       render json: { message: "User not found!" }, status: :unprocessable_entity
       return
     end
 
     @otp = Otp.find_by(user_id: @user.id)
+    # pp @otp.otp
     if @otp&.valid_otp(verify_params[:otp])
+      # pp verify_params[:otp]
       token = JsonWebToken.encode(user_id: @user.id)
+      # pp token
       render json: { message: "Login successful", token: token }, status: :ok
     else
+      # pp "n kbik"
       render json: { message: "Login failed! Please try again" }, status: :unauthorized
     end
   

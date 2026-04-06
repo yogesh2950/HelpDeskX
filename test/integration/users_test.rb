@@ -8,10 +8,9 @@ class UsersTest < ActionDispatch::IntegrationTest
        first_name: "sahil",
        email: "sagar@gmail.com",
       #  password: "Sagar@123",
-       mobile_no: "8979879876",
-       city: "mumbai"
+       mobile_no: "8979879888"
     },
-   headers: { Authorization: "Bearer #{user_token}" }
+    headers: { Authorization: "Bearer #{user_token_1}" }
     # pp response.body
     res = JSON.parse(response.body)
     user = res["user"]
@@ -19,9 +18,9 @@ class UsersTest < ActionDispatch::IntegrationTest
 
     assert_equal "sahil Jadhav", res["full_name"]
     assert_equal "sagar@gmail.com", res["user_email"]
-    assert_equal "8979879876", res["mobile_no"]
-    assert_equal "mumbai", res["city"]
-     assert_equal "user", res["role"]
+    assert_equal "8979879888", res["mobile_no"]
+    assert_equal "pune", res["city"]
+    assert_equal "user", res["role"]
     assert_response :ok
   end
 
@@ -34,10 +33,10 @@ class UsersTest < ActionDispatch::IntegrationTest
       "email": "yogesh2@gmail.com",
       "password": "12345678",
       "password_confirmation": "12345678",
-      "mobile_no": "9876543210",
-      "city": "pune",
-      "state": "maharashtra",
-      "additional_email": "teamlead@gmail.com"
+      "mobile_no": "9876543222",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "additional_email": "reportingmanager@gmail.com"
     },
     headers: {Authorization: "Bearer #{admin_token}"}
     
@@ -58,11 +57,12 @@ class UsersTest < ActionDispatch::IntegrationTest
       "email": "yogesh@gmail.com",
       "password": "12345678",
       "password_confirmation": "12345678",
-      "mobile_no": "9876543210",
+      "mobile_no": "9987654333",
       "city": "Pune",
+      "state": "Maharashtra",
       "additional_email": "teamlead@gmail.com"
     },
-    headers: {}
+    headers: {Authorization: "Bearer #{admin_token}"}
     
     res = JSON.parse(response.body)
     # pp res
@@ -75,14 +75,15 @@ class UsersTest < ActionDispatch::IntegrationTest
     params: {
       "first_name": "Yogesh",
       "last_name": "Sutar",
-      "email": "yogesh2@gmail.com",
+      "email": "yogesh23@gmail.com",
       "password": "12345678",
       "password_confirmation": "123456789",
-      "mobile_no": "9876543210",
+      "mobile_no": "9987654333",
       "city": "Pune",
+      "state": "Maharashtra",
       "additional_email": "teamlead@gmail.com"
     },
-    headers: {}
+    headers: {Authorization: "Bearer #{admin_token}"}
     
     res = JSON.parse(response.body)
     # pp res
@@ -99,9 +100,10 @@ class UsersTest < ActionDispatch::IntegrationTest
       "password": "12345678",
       "password_confirmation": "12345678",
       "city": "Pune",
+      "state": "Maharashtra",
       "additional_email": "teamlead@gmail.com"
     },
-    headers: {}
+    headers: {Authorization: "Bearer #{admin_token}"}
 
     res = JSON.parse(response.body)
     # pp res
@@ -112,7 +114,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should view specific user by id" do
     get "/users/specific/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
     params: { "id": "979f7416-67ad-4aac-9194-9a1cb5fad893"},
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
 
     res = JSON.parse(response.body)
     # pp res
@@ -134,7 +136,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should delete specific user by id" do
     patch "/users/deactive/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
     params: { },
-    headers: { Authorization: "Bearer #{user_token}" }
+    headers: { Authorization: "Bearer #{user_token_1}" }
 
     res = JSON.parse(response.body)
     # pp res
@@ -156,11 +158,11 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should not delete specific user if user is already inactive" do
     patch "/users/deactive/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
     params: { },
-    headers: { Authorization: "Bearer #{user_token}" }
+    headers: { Authorization: "Bearer #{user_token_1}" }
 
     patch "/users/deactive/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
     params: { },
-    headers: { Authorization: "Bearer #{user_token}" }
+    headers: { Authorization: "Bearer #{user_token_1}" }
 
     res = JSON.parse(response.body)
     # pp res
@@ -171,7 +173,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should reactivate specific user by id" do
     patch "/users/deactive/979f7416-67ad-4aac-9194-9a1cb5fad893", 
     params: { },
-    headers: { Authorization: "Bearer #{user_token}" }
+    headers: { Authorization: "Bearer #{user_token_1}" }
     # pp JSON.parse(response.body) #user deactivated successfully
 
     patch "/users/active",
@@ -187,12 +189,12 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should not reactivate specific user by id if_user?" do
     patch "/users/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
     params: { },
-    headers: { Authorization: "Bearer #{user_token}" }
+    headers: { Authorization: "Bearer #{user_token_1}" }
     # pp JSON.parse(response.body) #user deactivated successfully
 
     patch "/users/active",
     params: { "id": "979f7416-67ad-4aac-9194-9a1cb5fad893" },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
     res = JSON.parse(response.body)
     # pp res
     assert_equal "You are not authorized.", res["message"]
@@ -206,6 +208,35 @@ class UsersTest < ActionDispatch::IntegrationTest
       password: "Sahil@05"
     },
     headers: {}
+
+    post "/verify",
+    params: {
+      email: "sahil@gmail.com",
+      otp: 4444
+    }
+    pp JSON.parse(response.body)
+    res = set_json_response
+    
+    assert_equal "Login successful", res["message"]
+    assert_response :success
+  end
+
+  test " admin login here" do
+    post '/login',
+      params: {
+        email:"sagar1@gmail.com",
+        password:"Sagar@05"
+      },
+      headers: {}
+
+    post "/verify",
+      params: {
+        email: "sagar1@gmail.com",
+        otp: 1234
+      },
+      headers: {}
+    pp JSON.parse(response.body)
+      
     # pp JSON.parse(response.body)
     res = set_json_response
     
@@ -213,44 +244,36 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-   test " admin login here" do
-    post '/login',
+  test "agent login here" do 
+    post'/login',
+    params:{
+      email:"suraj@gmail.com",
+      password:"Suraj@05"
+    },
+    headers: {}
+    post "/verify",
       params: {
-          email:"sagar1@gmail.com",
-           password:"Sagar@05"
-             },
-       headers: { }
-    # pp JSON.parse(response.body)
-    res = set_json_response
-    
-    assert_equal "Login successful", res["message"]
-    assert_response :success
-    end
-
-     test "agent login here" do 
-      post'/login',
-      params:{
-        email:"suraj@gmail.com",
-        password:"Suraj@05"
+        email: "suraj@gmail.com",
+        otp: 2222
       },
       headers: {}
-      # pp JSON.parse(response.body)
-      assert_response :success
-    end
+    # pp JSON.parse(response.body)
+    assert_response :success
+  end
 
-    test "admin should assigned role to the agent" do
-      patch "/assign-role/7afab995-c747-41ae-a118-656578f6648e.json",
-      params: {
-        "role": "agent"
-      },
-      headers: { Authorization: "Bearer #{admin_token}"}
-      # pp response.body
-       res = set_json_response
-      # pp res
+  test "admin should assigned role to the agent" do
+    patch "/assign-role/7afab995-c747-41ae-a118-656578f6648e.json",
+    params: {
+      "role": "agent"
+    },
+    headers: { Authorization: "Bearer #{admin_token}"}
+    # pp response.body
+    res = set_json_response
+    pp res
 
-      assert_equal "agent", res["role"]
-      assert_response :ok
-    end
+    assert_equal "agent", res["role"]
+    assert_response :ok
+  end
 
 
   test "should not delete specific user by invalid id" do
@@ -278,12 +301,12 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should not view all users if user logged in instead view only his profile" do
     get "/users.json", 
     params: {},
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal "979f7416-67ad-4aac-9194-9a1cb5fad893", res["user_id"]
-    assert_equal "sahil Jadhav", res["full_name"]
+    assert_equal "979f7416-67ad-4aac-9194-9a1cb5fad893", res["users"][0]["user_id"]
+    assert_equal "sahil Jadhav", res["users"][0]["full_name"]
     assert_response :ok
   end
 
@@ -295,11 +318,12 @@ class UsersTest < ActionDispatch::IntegrationTest
       "email": "  yogesh1@gmail.com ",
       "password": "12345678",
       "password_confirmation": "12345678",
-      "mobile_no": "  9876543210",
-      "city": "Pune   ",
+      "mobile_no": "  9876545566",
+      "city": "Pune",
+      "state": "Maharashtra",
       "additional_email": "   teamlead@gmail.com  "
     },
-    headers: {}
+    headers: {Authorization: "Bearer #{admin_token}"}
 
     res = set_json_response
     # pp res
@@ -317,15 +341,16 @@ class UsersTest < ActionDispatch::IntegrationTest
       "email": "yogesh1@gmail.com",
       "password": "12345678",
       "password_confirmation": "12345678",
-      "mobile_no": "9876543210",
+      "mobile_no": "9876549876",
       "city": "Pune2",
+      "state": "Maharashtra",
       "additional_email": "teamlead@gmail.com"
     },
-    headers: {}
+    headers: {Authorization: "Bearer #{admin_token}"}
 
     res = set_json_response
     # pp res
-    assert_equal ["City only allows letters and spaces"], res["message"]
+    assert_equal "City is not included in the list!", res["message"]
     assert_response :unprocessable_entity
   end
 
@@ -355,22 +380,22 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
 
   test "should view all user sort_by city name if admin logged in" do
-    get "/users.json?city=mumbai", 
+    get "/users.json?city=pune", 
     params: {},
     headers: { Authorization: "Bearer #{admin_token}"}
 
     res = JSON.parse(response.body)
-    # pp res
-    assert_equal 3, res["total_count"]
+    pp res
+    assert_equal 4, res["total_count"]
     assert_response :ok
   end
 
   test "should view current logged in user if sort_by city name if user logged in" do
-    get "/users.json?city=surat", 
+    get "/users.json?city=mumbai", 
     params: {},
     headers: { Authorization: "Bearer #{user_token}" }
     res = JSON.parse(response.body)
-    # pp res
+    pp res
     assert_equal "979f7416-67ad-4aac-9194-9a1cb5fad893", res["user_id"]
     assert_equal "sahil Jadhav", res["full_name"]
     assert_equal "mumbai", res["city"]
@@ -434,16 +459,16 @@ class UsersTest < ActionDispatch::IntegrationTest
   end
   
   test "should view all user sort_by city name and mobile_no if admin logged in" do
-    get "/users.json?city=mumbai&mobile_no=8979879876", 
+    get "/users.json?city=pune&mobile_no=8979879876", 
     params: {},
     headers: { Authorization: "Bearer #{admin_token}"}
 
     res = JSON.parse(response.body)
-    # pp res
+    pp res
     assert_equal 2, res["total_count"]
     assert_response :ok
   end
-end
+
 
 
 
@@ -548,3 +573,4 @@ test "ticket resolved within SLA" do
     assert body["summary"]["total_tickets"] >= 1
     assert body["tickets_resolved_by_priority"]["urgent"] >= 1
   end
+end

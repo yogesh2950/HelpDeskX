@@ -12,13 +12,13 @@ class TicketsTest < ActionDispatch::IntegrationTest
       title: "screen",
       description: "screen is not working",
       status: "open",
-      priority: "high"
+      priority: "high",
+      # priority: 2
     },
-
     headers: { Authorization: "Bearer #{user_token}"}
     # pp response.body
     res = set_json_response
-    #  pp res
+    pp res
     assert_equal "screen", res["ticket_title"]
     assert_equal "screen is not working", res["ticket_description"]
     assert_equal "open", res["ticket_status"]
@@ -32,7 +32,6 @@ class TicketsTest < ActionDispatch::IntegrationTest
       description: " screen is not working",
       status: "open",
       priority: "high"
-
     },
 
     headers: { Authorization: "Bearer #{user_token}"}
