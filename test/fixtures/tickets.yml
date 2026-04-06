@@ -19,7 +19,7 @@ one:
   is_approval_required: false
   user_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   created_by: "979f7416-67ad-4aac-9194-9a1cb5fad893"
-
+  
 two:
   id: "8bbeeb21-4a94-4b20-a4d7-8a2e94151125"
   title: "User model issue"

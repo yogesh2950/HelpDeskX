@@ -12,6 +12,7 @@ class TicketService
     # Ticket creates if logged_in is "user"
     if @current_user.role == "user"
       @ticket = @current_user.tickets.new(ticket_params)
+      pp "hhhhhhhhhhhh", @ticket
       @ticket.created_by = @current_user.id
 
       # Extra validation for taking boolean true/false instead truthy/falsy values
@@ -21,8 +22,8 @@ class TicketService
 
       @ticket.action = @action
       @ticket.current_user = @current_user.id
-
-      policy = SlaPolicy.find_by(priority: @ticket.priority_before_type_cast)
+      pp @ticket.priority
+      policy = SlaPolicy.find_by(priority: @ticket.priority)
       pp policy
       unless policy.present?
         return { success: false, message: "Priority is invalid! Please enter again" }
@@ -39,7 +40,8 @@ class TicketService
    
       # @ticket.sla_expires_at = (initial_time + policy.resolution_time.hours)
       # pp @ticket.sla_expires_at
-  
+      pp "here"
+      pp @ticket
       if @ticket.save 
         initial_time = @ticket.created_at
 
@@ -49,6 +51,7 @@ class TicketService
         @ticket.save
         { success: true, ticket: @ticket }
       else
+        # pp "there"
         { success: false, ticket: @ticket }
       end
     else

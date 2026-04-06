@@ -5,12 +5,12 @@ class UserService
 
   def call(user_params)
     state = State.find_by(name: user_params[:state])
-    pp state
+    # pp state
     unless state.present?
       return { success: false, message: "state is not included in the list!" }
     end
     city = City.find_by(name: user_params[:city], state_id: state.id)
-    pp city
+    # pp city
     unless city.present?
       return {success: false, message: "City is not included in the list!"}
     end
@@ -20,7 +20,7 @@ class UserService
 
     user = User.new( user_params )
     user.state_id = state.id
-    pp user
+    # pp user
     if user.save
       { success: true, user: user }
     else

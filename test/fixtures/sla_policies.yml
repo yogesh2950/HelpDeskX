@@ -1,12 +1,21 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  priority: 1
+  priority: 0
   response_time: 1
   resolution_time: 2
 
 two:
-  priority: 2
+  priority: 1
   response_time: 2
   resolution_time: 4
 
+three:
+  priority: 2
+  response_time: 3
+  resolution_time: 6
+
+four:
+  priority: 3
+  response_time: 4
+  resolution_time: 8

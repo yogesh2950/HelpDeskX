@@ -5,8 +5,10 @@ user:
   first_name: "sahil"
   last_name: "Jadhav"
   password_digest: "$2a$12$fCrCsNB6sYWuWAzKVLftLOI68/YHTfONd74APWF5oMeMrG0oX2zDK"
-  mobile_no: "8979879876"
-  city: "mumbai"
+  mobile_no: "8979879875"
+  city: "pune"
+  city_id: 1
+  state: "maharashtra"
   email: "sahil@gmail.com"
   is_active: true
   role: "user"
@@ -20,6 +22,7 @@ one:
   password_digest: "$2a$12$a06.Ak3WzgIGrfhnvPqVveGbXUPn6QZdRXOSZULVzgIqcYwWbr06m"
   mobile_no: "9876543210"
   city: "Pune"
+  city_id: 1
   email: "yogesh@gmail.com"
   is_active: true
   role: "user"
@@ -47,7 +50,9 @@ three:
   #  pass:Suraj@05
   password_digest: "$2a$12$zJc7PEXbUn3Lxy/uAtNKsuUh01huqTrc//cyoOHKYV6.TAH51eXhe"
   mobile_no: "8979879876"
-  city: "mumbai"
+  city: "pune"
+  state: "maharashtra"
+
   email: "suraj@gmail.com"
   is_active: true
   role: "agent"
@@ -61,6 +66,8 @@ four:
   password_digest: "$2a$12$6ZfY2pos1TAt55vgYXbFLeczYE3bOO6.JZYb0LPTFrlnuC5yaF4l6"
   mobile_no: "9000000000"
   city: "pune"
+  state: "maharashtra"
+  city_id: one
   is_active: true
   role: "user"
   additional_email: "teamlead@gmail.com"
