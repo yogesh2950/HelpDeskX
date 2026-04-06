@@ -1,17 +1,12 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  priority: MyString
-  integer: MyString
-  response_time: MyString
-  datetime: MyString
-  resolution_time: MyString
-  datetime: MyString
+  priority: 1
+  response_time: 1
+  resolution_time: 2
 
 two:
-  priority: MyString
-  integer: MyString
-  response_time: MyString
-  datetime: MyString
-  resolution_time: MyString
-  datetime: MyString
+  priority: 2
+  response_time: 2
+  resolution_time: 4
+

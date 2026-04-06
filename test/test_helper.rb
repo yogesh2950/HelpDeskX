@@ -5,23 +5,23 @@ require "rails/test_help"
 module ActiveSupport
   class TestCase
 
-    def user_login
-      post "/login",
-      params: {
-        email: "sahil@gmail.com",
-        password: "Sahil@05"
+    def user_login(email, password)
+      post "/login", params: { email: email, password: password }
+
+      user = User.find_by(email: email)
+      otp = user.otps.last
+
+      post "/verify_otp", params: {
+        email: email,
+        otp: otp.otp
       }
-      
-      
-      post "/verify",
-      params: {
-        email: "sahil@gmail.com",
-        otp: 
-      }
+
+      JSON.parse(response.body)["token"]
     end
 
     def user_token
-      user_login
+      # user_login
+      user_login("sahil@gmail.com", "Sahil@05")
       token = JSON.decode(response.body)["token"]
       # pp token
     end

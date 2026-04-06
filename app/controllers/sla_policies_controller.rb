@@ -44,8 +44,10 @@ class SlaPoliciesController < ApplicationController
         ticket_expires_at: ticket.sla_expires_at,
         ticket_resolved_at: ticket.resolved_at,
         is_within_time: ticket.is_within_time,
-        within_time_diff: "#{ticket.within_time_diff} hours", 
-        breach_time_diff: ticket.breach_time_diff
+        # within_time_diff: "#{ticket.within_time_diff} hours",
+        within_time_diff: "#{(ticket.within_time_diff / 3600.0).round(2)} hours"
+        # breach_time_diff: ticket.breach_time_diff
+        breach_time_diff: "#{(ticket.breach_time_diff / 3600.0).round(2)} hours"
       }
     }
 
