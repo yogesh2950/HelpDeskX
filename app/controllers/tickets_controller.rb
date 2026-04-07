@@ -82,7 +82,11 @@ class TicketsController < ApplicationController
       @ticket = result[:ticket]
       render @ticket, status: :ok
     else
-      render json: {message: result[:message]}, status: :unprocessable_entity
+      if result[:message].present?
+        render json: {message: result[:message]}, status: :unprocessable_entity
+      else
+        render json: {message: result[:ticket].errors.full_messages}, status: :unprocessable_entity
+      end
     end
   end
 
@@ -90,10 +94,16 @@ class TicketsController < ApplicationController
     # Ticket is approved by admin only
     result = TicketService.new(current_user, action_name).approve(approve_params, params[:id])
     if result[:success]
+      # pp "hh", result[:ticket]
       @ticket = result[:ticket]
+      # pp @ticket
       render @ticket, status: :ok
     else
-      render json: {message: result[:message]}, status: :unprocessable_entity
+      if result[:message].present?
+        render json: {message: result[:message]}, status: :unprocessable_entity
+      else
+        render json: {message: result[:ticket].errors.full_messages}, status: :unprocessable_entity
+      end
     end
   end
 

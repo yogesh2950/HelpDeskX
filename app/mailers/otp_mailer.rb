@@ -1,10 +1,10 @@
 class OtpMailer < ApplicationMailer
 
   def otp_email(user, otp)
-    pp "inside mailer"
+    # pp "inside mailer"
     @user = user
     @otp = otp
-    pp @user
+    # pp @user
     mail(to: @user.email, subject: "Ticketing System OTP for login")
   end
 

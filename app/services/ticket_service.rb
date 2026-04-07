@@ -12,7 +12,7 @@ class TicketService
     # Ticket creates if logged_in is "user"
     if @current_user.role == "user"
       @ticket = @current_user.tickets.new(ticket_params)
-      pp "hhhhhhhhhhhh", @ticket
+      # pp "hhhhhhhhhhhh", @ticket
       @ticket.created_by = @current_user.id
 
       # Extra validation for taking boolean true/false instead truthy/falsy values
@@ -22,9 +22,10 @@ class TicketService
 
       @ticket.action = @action
       @ticket.current_user = @current_user.id
-      pp @ticket.priority
-      policy = SlaPolicy.find_by(priority: @ticket.priority)
-      pp policy
+      # pp @ticket.priority
+      # policy = SlaPolicy.find_by(priority: @ticket.priority)
+      policy = SlaPolicy.find_by(priority: Ticket.priorities[@ticket.priority])
+      # pp policy
       unless policy.present?
         return { success: false, message: "Priority is invalid! Please enter again" }
       end
@@ -40,8 +41,8 @@ class TicketService
    
       # @ticket.sla_expires_at = (initial_time + policy.resolution_time.hours)
       # pp @ticket.sla_expires_at
-      pp "here"
-      pp @ticket
+      # pp "here"
+      # pp @ticket
       if @ticket.save 
         initial_time = @ticket.created_at
 
@@ -132,7 +133,7 @@ class TicketService
     @auditted.each do |audit|
       audit.destroy
     end
-    pp @auditted
+    # pp @auditted
     @ticket.action = @action
     @ticket.current_user = @current_user.id
     if @current_user.role == "admin"
@@ -153,11 +154,13 @@ class TicketService
     end
     
     @ticket = Ticket.find_by(id: assign_agent_params[:ticket_id])
+    # pp "ttttttttttttttttttttttttt", @ticket
     unless @ticket.present?
       return { success: false, message: "Ticket not found!" }
     end
     
     @agent = User.find_by(id: assign_agent_params[:agent_id])
+    # pp "aaaaaaaaaaaaaaaaaaaaaaa", @agent
     unless @agent.present?
       return { success: false, message: "Agent not found!" }
     end
@@ -167,7 +170,6 @@ class TicketService
     
     @ticket.action = @action
     @ticket.current_user = @current_user.id
-
     if @ticket.update(assigned_to: @agent.id, is_assigned: true)
       return { success: true, ticket: @ticket }
     else

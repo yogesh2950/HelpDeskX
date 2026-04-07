@@ -12,13 +12,13 @@ class TicketsTest < ActionDispatch::IntegrationTest
       title: "screen",
       description: "screen is not working",
       status: "open",
-      priority: "high",
+      priority: "high"
       # priority: 2
     },
     headers: { Authorization: "Bearer #{user_token}"}
     # pp response.body
     res = set_json_response
-    pp res
+    # pp res
     assert_equal "screen", res["ticket_title"]
     assert_equal "screen is not working", res["ticket_description"]
     assert_equal "open", res["ticket_status"]
@@ -68,7 +68,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 5, res["total_count"]
+    assert_equal 6, res["total_count"]
     assert_response :ok
   end
 
@@ -77,7 +77,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     params: {
 
     }, 
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
     # pp response.body
 
     res = JSON.parse(response.body)
@@ -94,7 +94,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     # pp response.body
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 4, res["total_count"]
+    assert_equal 5, res["total_count"]
     assert_response :ok
   end
   
@@ -161,7 +161,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
       description: "Fix it ASAP",
       priority: "urgent"
     },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
 
     res = set_json_response
     # pp res
@@ -189,7 +189,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     params: {
       status: "awaiting_approval"
     },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
 
     # pp response.body
     res = JSON.parse(response.body)
@@ -201,7 +201,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
   test "user should get the ticket by user_id" do
     get "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
     res =set_json_response
     # pp res
     assert_equal "screen", res["ticket_title"]
@@ -375,7 +375,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
       description: "Fix it ASAP",
       priority: "urgent"
     },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
 
     res = set_json_response
     # pp res
@@ -384,24 +384,24 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "User cannot update ticket if it's closed" do
-    patch "/tickets/771a31ca-645b-438f-837a-8d27cdf7552c.json",
+    patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     params: {
-      status: "closed"
+      status: "resolved"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
-    # res = set_json_response
-    # pp res
+    res1 = set_json_response
+    pp res1
 
-    patch "/tickets/771a31ca-645b-438f-837a-8d27cdf7552c.json",
+    patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     params: {
       title: "User had issues",
       description: "Fix it ASAP",
       priority: "urgent"
     },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
 
     res = set_json_response
-    # pp res
+    pp res
     assert_equal "Ticket is closed! so can't update", res["message"]
     assert_response :unprocessable_entity
   end
@@ -411,7 +411,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     params: {
       status: "approved"
     },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
     res = set_json_response
     # pp res
     assert_equal "You are not authorized!", res["message"]
@@ -462,7 +462,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
       # status: "open",
       priority: "high"
     },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
     
     res = set_json_response
     #  pp res
@@ -494,11 +494,11 @@ class TicketsTest < ActionDispatch::IntegrationTest
       # status: "open",
       priority: "critical"
     },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
     
     res = set_json_response
     # pp res
-    assert_equal ["Priority is not included in the list"], res["message"]
+    assert_equal "Priority is invalid! Please enter again", res["message"]
     assert_response :unprocessable_entity
   end
 
@@ -510,7 +510,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
       # status: "open",
       priority: "high"
     },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
     
     res = set_json_response
     # pp res
@@ -536,7 +536,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
   
   test "user should not delete the ticket" do
     delete "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50",
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
     res =set_json_response
     # pp res
     assert_equal "Admin access only !", res["message"]
@@ -580,7 +580,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
   test "user should not get the ticket which is not created by him" do
     get "/tickets/84e7de96-c83a-4b93-b2b4-2d1be15753ea",
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
     res = set_json_response
     # pp res
     assert_equal "Ticket not found", res["error"]

@@ -15,9 +15,9 @@ class StateImportJob < ApplicationJob
     end
     # pp "states", states
     
-    pp "stated upserting"
+    # pp "stated upserting"
     State.upsert_all(states, unique_by: :state_code)
-    pp "finished upserted"
+    # pp "finished upserted"
   end
 
   def parse_file(file_path)

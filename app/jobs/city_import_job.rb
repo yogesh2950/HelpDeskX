@@ -2,10 +2,10 @@ class CityImportJob < ApplicationJob
   queue_as :default
 
   def perform(file_path)
-    pp "INSIDE JOB"
-    pp file_path
+    # pp "INSIDE JOB"
+    # pp file_path
     data = parse_file(file_path)
-    pp "data", data               # Array of json which has name, district_code, state_code
+    # pp "data", data               # Array of json which has name, district_code, state_code
 
     cities = data.map do |row|
       {
@@ -16,11 +16,11 @@ class CityImportJob < ApplicationJob
         updated_at: Time.current
       }
     end
-    pp "cities", cities
+    # pp "cities", cities
     
-    pp "started upserting"
+    # pp "started upserting"
     City.upsert_all(cities, unique_by: :district_code)
-    pp "finished upserted"
+    # pp "finished upserted"
   end
 
   def parse_file(file_path)

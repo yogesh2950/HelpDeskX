@@ -15,6 +15,7 @@ class UsersController < ApplicationController
     # @users = User.where("Lower(city) = ?", search_params[:city].downcase)
     users = users.where('city ILIKE ?', "%#{search_params[:city]}%") if search_params[:city].present?
     # @users = User.where(city: search_params[:city]) if search_params[:city].present?
+    
     users  = users.where('mobile_no ILIKE ? OR city ILIKE ?', search_params[:mobile_no, :city]) if search_params[:mobile_no].present && search_params[:city].present?
     users = users.where(role: search_params[:role]) if search_params[:role].present?
     @users = users
@@ -104,7 +105,7 @@ class UsersController < ApplicationController
           @otp_record = @user.otps.new(otp: one_time_pass, user_id: @user.id, timestamp: Time.current)
           @otp_record.save
         rescue ActiveRecord::RecordNotUnique
-          pp "Retrying OTP"
+          # pp "Retrying OTP"
           one_time_pass = rand(1000..9999)
           @otp_record = Otp.find_by(user_id: @user.id)
           @otp_record.update(otp: one_time_pass) if @otp_record

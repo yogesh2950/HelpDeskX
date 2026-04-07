@@ -33,7 +33,7 @@ module ActiveSupport
         }
       end
       token = JSON.decode(response.body)["token"]
-      pp token
+      # pp token
     end
 
     def user_token_1
@@ -80,7 +80,7 @@ module ActiveSupport
 
     def agent_token
       user_login("suraj@gmail.com","Suraj@05")
-      pp JSON.decode(response.body)
+      # pp JSON.decode(response.body)
       if JSON.decode(response.body)["message"] == "Sending email..."
         post "/verify", params:{
           email: "suraj@gmail.com",

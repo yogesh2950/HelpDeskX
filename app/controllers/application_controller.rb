@@ -1,11 +1,11 @@
 class ApplicationController < ActionController::API
-      before_action :authorize_request
+  before_action :authorize_request
     
-    private 
+  private 
 
   
 
- def authorize_request
+  def authorize_request
     header = request.headers['Authorization']
     unless header.present?
       render json: { message: "Invalid header" }, status: :unprocessable_entity
@@ -23,11 +23,11 @@ class ApplicationController < ActionController::API
     else
       @current_user = User.find_by(id: decoded[:user_id])
    end
- end
+  end
 
- def current_user
+  def current_user
     @current_user 
- end
+  end
  
     
     
