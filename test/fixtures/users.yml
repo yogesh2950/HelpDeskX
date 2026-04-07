@@ -38,9 +38,8 @@ two:
   city: "Mumbai"
   email: "sagar1@gmail.com"
   is_active: true
-  role:
-    "admin"
-    #pass:Sagar@05
+  role: "admin"
+  #pass:Sagar@05
   additional_email: "teamlead@gmail.com"
 
 three:
@@ -52,7 +51,6 @@ three:
   mobile_no: "8979879876"
   city: "pune"
   state: "maharashtra"
-
   email: "suraj@gmail.com"
   is_active: true
   role: "agent"

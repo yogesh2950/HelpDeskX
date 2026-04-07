@@ -87,18 +87,18 @@ class Ticket < ApplicationRecord
     if self.resolved_at <= self.sla_expires_at
       puts "TRUE"
       puts "Within Time"
-      pp sla_expires_at.class
-      pp resolved_at.class
+      # pp sla_expires_at.class
+      # pp resolved_at.class
       # self.within_time_diff = self.sla_expires_at - self.resolved_at
       self.within_time_diff = (self.sla_expires_at - self.resolved_at)
-      pp self.within_time_diff.seconds
+      # pp self.within_time_diff.seconds
       self.is_within_time = 1
     else
       puts "FALSE"
       puts "Sla Breach"
       # self.breach_time_diff = self.resolved_at - self.sla_expires_at.hour
       self.breach_time_diff = (self.resolved_at - self.sla_expires_at)
-      pp self.breach_time_diff
+      # pp self.breach_time_diff
       self.is_within_time = 0
     end
   end

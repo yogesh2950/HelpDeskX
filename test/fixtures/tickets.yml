@@ -13,12 +13,21 @@ one:
   id: "9723e26d-01c4-4e38-a7b2-5144f3e72f50"
   title: screen
   description: screen is not working
-  status: "open"
+  status: "in_progress"
   priority: 1
   is_assigned: false
   is_approval_required: false
   user_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   created_by: "979f7416-67ad-4aac-9194-9a1cb5fad893"
+  assigned_to: 
+  # breach_time_diff:
+  first_response_at: Time.now
+  # is_assigned: 
+  # is_within_time: 
+  # rejection_message: 
+  resolved_at: 1.hours.from_now
+  sla_expires_at: 2.hours.from_now
+  sla_policy_id: "37f7eeff-831b-5c41-984a-254965f58c0f"
   
 two:
   id: "8bbeeb21-4a94-4b20-a4d7-8a2e94151125"
@@ -52,6 +61,7 @@ three:
   user_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   created_by: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   assigned_to: "5bda275c-2598-45ec-b407-ed55ab770cfe"
+  sla_policy_id: "37f7eeff-831b-5c41-984a-254965f58c0f"
 
 four:
   id: "771a31ca-645b-438f-837a-8d27cdf7552c"
@@ -65,6 +75,8 @@ four:
   user_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   created_by: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   assigned_to: "5bda275c-2598-45ec-b407-ed55ab770cfe"
+  sla_policy_id: "37f7eeff-831b-5c41-984a-254965f58c0f"
+
 
 five:
   id: "84e7de96-c83a-4b93-b2b4-2d1be15753ea"
@@ -78,3 +90,18 @@ five:
   user_id: "a99cda55-f5a2-4433-8346-88fa5c6ba7e6"
   created_by: "a99cda55-f5a2-4433-8346-88fa5c6ba7e6"
   assigned_to: "5bda275c-2598-45ec-b407-ed55ab770cfe"
+
+six:
+  id: "0a4503fe-9a46-534c-ad4e-07527b35e5e3"
+  title: "Ticket model had issue"
+  description: "please fix it ASAP"
+  priority: "high"
+  user: user
+  status: "in_progress"
+  user_id: "a99cda55-f5a2-4433-8346-88fa5c6ba7e6"
+  created_by: "a99cda55-f5a2-4433-8346-88fa5c6ba7e6"
+  assigned_to: "5bda275c-2598-45ec-b407-ed55ab770cfe"
+  sla_policy_id: "37f7eeff-831b-5c41-984a-254965f58c0f"
+  sla_expires_at: 2.hours.from_now,
+  is_approval_required: false
+  is_assigned: false

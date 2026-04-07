@@ -7,7 +7,7 @@ class CitiesController < ApplicationController
     end
 
     file = params[:file]          #Object of ActionDispatch::Http::UploadedFile
-    pp "file", file
+    # pp "file", file
 
     if file.blank?
       render json: { message: "File is empty"}, status: :unprocessable_entity
@@ -18,7 +18,7 @@ class CitiesController < ApplicationController
       return
     end
     file_path = save_file(file)
-    pp "File_path*****", file_path[1]
+    # pp "File_path*****", file_path[1]
 
     CityImportJob.perform_later(file_path[1])
 
@@ -28,15 +28,15 @@ class CitiesController < ApplicationController
   private
 
   def save_file(saved_file)
-    pp saved_file
-    pp "saved_file", saved_file.class               # ActionDispatch::Http::UploadedFile
+    # pp saved_file
+    # pp "saved_file", saved_file.class               # ActionDispatch::Http::UploadedFile
     timestamp = Time.now.strftime("%Y-%d-%m %H:%M:%S %Z")
     timestamp = timestamp.split(" ")[0].to_s
-    pp "class", timestamp.class
+    # pp "class", timestamp.class
     
     dir = Rails.root.join("imports", "cities_upload_#{timestamp}")  #/imports/cities_upload_{timestamp}
-    pp dir                                                          # #<Pathname:/home/user10/Desktop/help-desk-x/imports/cities_upload_2026-30-03>
-    pp "Dir class", dir.class # Pathname
+    # pp dir                                                          # #<Pathname:/home/user10/Desktop/help-desk-x/imports/cities_upload_2026-30-03>
+    # pp "Dir class", dir.class # Pathname
 
     # Dir.mkdir(dir)
     FileUtils.mkdir_p(dir)
@@ -48,6 +48,6 @@ class CitiesController < ApplicationController
     end
 
     path.to_s
-    pp "path", path.to_s          # "/home/user10/Desktop/help-desk-x/imports/cities_upload_2026-30-03/cities.csv"
+    # pp "path", path.to_s          # "/home/user10/Desktop/help-desk-x/imports/cities_upload_2026-30-03/cities.csv"
   end
 end

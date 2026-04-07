@@ -9,13 +9,13 @@ class ValidateSlaJob < ApplicationJob
     end
 
     if ticket.resolved_at <= ticket.sla_expires_at
-      puts "TRUE"
-      puts "Within Time"
+      # puts "TRUE"
+      # puts "Within Time"
       ticket.within_time = 1
       ticket.breach_time = 0
     else
-      puts "FALSE"
-      puts "Sla Breach"
+      # puts "FALSE"
+      # puts "Sla Breach"
       ticket.breach_time = 1
       ticket.within_time = 0
     end

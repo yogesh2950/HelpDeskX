@@ -1,21 +1,25 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
+  id: "aa67c98c-d81f-5a9c-b0bc-26caa0051aea"
   priority: 0
   response_time: 1
   resolution_time: 2
 
 two:
+  id: "37f7eeff-831b-5c41-984a-254965f58c0f"
   priority: 1
   response_time: 2
   resolution_time: 4
 
 three:
+  id: "b6a70f99-d077-5de1-8522-725ced0fdfbb"
   priority: 2
   response_time: 3
   resolution_time: 6
 
 four:
+  id: "00256c88-1689-522c-81c4-b8b5b03cc09b"
   priority: 3
   response_time: 4
   resolution_time: 8

@@ -3,6 +3,6 @@ class DeleteOtpFifteenMinJob < ApplicationJob
 
   def perform()
     otp_ids = Otp.where('timestamp < ?', 15.minutes.ago).destroy_all
-    pp otp_ids
+    # pp otp_ids
   end
 end
