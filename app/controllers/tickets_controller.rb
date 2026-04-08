@@ -18,6 +18,8 @@ class TicketsController < ApplicationController
   end
 
   def create
+    authorize @current_user, policy_class: TicketPolicy
+
     result = TicketService.new(current_user, action_name).create_ticket(ticket_params)
     if result[:success]
       @ticket = result[:ticket]

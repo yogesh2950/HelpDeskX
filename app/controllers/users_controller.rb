@@ -22,17 +22,10 @@ class UsersController < ApplicationController
   end
   
   def create
-    unless current_user.role == "admin"
-      render json: {message: "You're not authorized"}, status: :unprocessable_entity
-      return
-    end
+    authorize @current_user 
+    
     result = UserService.new().call(user_params)
-    # @user = result[:user]
-    # if result[:success]
-    #   render @user, status: :created
-    # else
-    #   render json: {message: @user.errors.full_messages}, status: :unprocessable_entity
-    # end
+
     if result[:success]
       @user = result[:user]
       render @user, status: :created
@@ -58,17 +51,14 @@ class UsersController < ApplicationController
   end
 
   def assign_role
-    if current_user.admin?
       @user = User.find_by(id: params[:id])
-      
+      authorize @user
+
       if @user.update(set_agent_params)
         render @user, status: :ok
       else
         render json: {message: @user.errors.full_messages}, status: :unprocessable_entity
       end
-    else
-      render json: {error: "Admin access only !"}, status: :unauthorized
-    end
   end
 
   def deactivate_user
@@ -81,6 +71,7 @@ class UsersController < ApplicationController
   end
 
   def activate_user 
+    authorize current_user
     result = UserService.new().activate(current_user, active_user_params)
     if result[:success]
       render json: {message: "User Activated successfully."}, status: :ok

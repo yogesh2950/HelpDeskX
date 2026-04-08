@@ -1,9 +1,11 @@
 class ApplicationController < ActionController::API
   before_action :authorize_request
-    
-  private 
-
+  include Pundit::Authorization
   
+  # Handle unauthorized errors with a JSON response
+  rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
+  
+  private 
 
   def authorize_request
     header = request.headers['Authorization']
@@ -28,9 +30,8 @@ class ApplicationController < ActionController::API
   def current_user
     @current_user 
   end
- 
-    
-    
 
-
+  def user_not_authorized
+    render json: { error: "You are not authorized to perform this action." }, status: :forbidden
+  end
 end

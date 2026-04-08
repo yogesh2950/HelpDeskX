@@ -4,27 +4,13 @@ class UserService
   end
 
   def call(user_params)
-    state = State.find_by(name: user_params[:state])
-    # pp state
-    unless state.present?
-      return { success: false, message: "state is not included in the list!" }
-    end
-    city = City.find_by(name: user_params[:city], state_id: state.id)
-    # pp city
-    unless city.present?
-      return {success: false, message: "City is not included in the list!"}
-    end
-    unless city.state_id==state.id
-      return { success: false, message: "City is not in the correct state"}
-    end
-
-    user = User.new( user_params )
-    user.state_id = state.id
-    # pp user
-    if user.save
-      { success: true, user: user }
+    # pp user_params
+    @user = User.new( user_params )
+    # pp @user
+    if @user.save
+      { success: true, user: @user }
     else
-      { success: false, user: user }
+      { success: false, user: @user }
     end
   end
 
@@ -42,15 +28,12 @@ class UserService
 
   def activate(current_user, active_params)
     # Only admin can activate account
-    unless is_admin(current_user)
-      return {success: false, message: "You are not authorized."}
-    end
     @user = User.find_by(id: active_params[:id])
     unless @user.present?
       return {success: false, message: "User not found"}
     end
     unless @user.is_active == false
-      return {success: false, message: "This account is already active!"}
+      return {success: false, message: "Your account is already active!"}
     end
     if @user.update(is_active: true)
       return {success: true, user: @user}

@@ -350,7 +350,7 @@ class UsersTest < ActionDispatch::IntegrationTest
 
     res = set_json_response
     # pp res
-    assert_equal "City is not included in the list!", res["message"]
+    assert_equal ["City is not included in the list"], res["message"]
     assert_response :unprocessable_entity
   end
 
@@ -437,8 +437,8 @@ class UsersTest < ActionDispatch::IntegrationTest
      res = set_json_response
     # pp res
 
-    assert_equal "Admin access only !", res["error"]
-    assert_response :unauthorized
+    assert_equal "You are not authorized to perform this action.", res["error"]
+    assert_response :forbidden
   end
 
   test "Should not update other users info if admin logged_in" do

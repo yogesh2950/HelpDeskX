@@ -21,6 +21,8 @@ gem "jbuilder"
 
 gem "working_hours"
 
+gem 'pundit'
+
 # To debug
 gem 'pry'
 

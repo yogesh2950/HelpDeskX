@@ -10,9 +10,7 @@ class TicketService
 
   def create_ticket(ticket_params)
     # Ticket creates if logged_in is "user"
-    if @current_user.role == "user"
       @ticket = @current_user.tickets.new(ticket_params)
-      # pp "hhhhhhhhhhhh", @ticket
       @ticket.created_by = @current_user.id
 
       # Extra validation for taking boolean true/false instead truthy/falsy values
@@ -22,10 +20,10 @@ class TicketService
 
       @ticket.action = @action
       @ticket.current_user = @current_user.id
-      # pp @ticket.priority
+
       # policy = SlaPolicy.find_by(priority: @ticket.priority)
       policy = SlaPolicy.find_by(priority: Ticket.priorities[@ticket.priority])
-      # pp policy
+
       unless policy.present?
         return { success: false, message: "Priority is invalid! Please enter again" }
       end
@@ -34,15 +32,10 @@ class TicketService
       # @ticket.sla_policies_id = policy.id
 
       # initial_time = Time.current.hour
-      # pp initial_time.hours.from_now.class
-      
+
       # @ticket.first_response_at = (initial_time + policy.response_time.hours)
-      # pp @ticket.first_response_at
-   
       # @ticket.sla_expires_at = (initial_time + policy.resolution_time.hours)
-      # pp @ticket.sla_expires_at
-      # pp "here"
-      # pp @ticket
+
       if @ticket.save 
         initial_time = @ticket.created_at
 
@@ -52,12 +45,8 @@ class TicketService
         @ticket.save
         { success: true, ticket: @ticket }
       else
-        # pp "there"
         { success: false, ticket: @ticket }
       end
-    else
-      { success: false, message: "Only user can create tickets!" }
-    end
   end
   
   def update_ticket(update_user_params, ticket_id)
@@ -133,9 +122,10 @@ class TicketService
     @auditted.each do |audit|
       audit.destroy
     end
-    # pp @auditted
+
     @ticket.action = @action
     @ticket.current_user = @current_user.id
+    authorize @current_user, policy_class: TicketPolicy
     if @current_user.role == "admin"
       if @ticket.destroy
         return { success: true, message: "Ticket deleted successfully" }
