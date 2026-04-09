@@ -125,32 +125,22 @@ class TicketService
 
     @ticket.action = @action
     @ticket.current_user = @current_user.id
-    authorize @current_user, policy_class: TicketPolicy
-    if @current_user.role == "admin"
-      if @ticket.destroy
-        return { success: true, message: "Ticket deleted successfully" }
-      else
-        return { success: false, ticket: @ticket }
-      end
+    # authorize @current_user, policy_class: TicketPolicy
+    if @ticket.destroy
+      return { success: true, message: "Ticket deleted successfully" }
     else
-      return { success: false, message: "Admin access only !" }
+      return { success: false, ticket: @ticket }
     end
   end
 
 
   def assign_ticket(assign_agent_params)
-    unless @current_user.role == "admin"
-      return { success: false, message: "You are not authorized!" }
-    end
-    
     @ticket = Ticket.find_by(id: assign_agent_params[:ticket_id])
-    # pp "ttttttttttttttttttttttttt", @ticket
     unless @ticket.present?
       return { success: false, message: "Ticket not found!" }
     end
     
     @agent = User.find_by(id: assign_agent_params[:agent_id])
-    # pp "aaaaaaaaaaaaaaaaaaaaaaa", @agent
     unless @agent.present?
       return { success: false, message: "Agent not found!" }
     end
@@ -168,10 +158,6 @@ class TicketService
   end
 
   def approve(params, ticket_id)
-    unless @current_user.role == "admin"
-      return { success: false, message: "You are not authorized!"}
-    end
-    
     @ticket = Ticket.find_by(id: ticket_id)
     unless @ticket.present?
       return { success: false, message: "Ticket Not Found" }

@@ -16,7 +16,7 @@ class UsersController < ApplicationController
     users = users.where('city ILIKE ?', "%#{search_params[:city]}%") if search_params[:city].present?
     # @users = User.where(city: search_params[:city]) if search_params[:city].present?
     
-    users  = users.where('mobile_no ILIKE ? OR city ILIKE ?', search_params[:mobile_no, :city]) if search_params[:mobile_no].present && search_params[:city].present?
+    # users  = users.where('mobile_no ILIKE ? OR city ILIKE ?', search_params[:mobile_no, :city]) if search_params[:mobile_no].present && search_params[:city].present?
     users = users.where(role: search_params[:role]) if search_params[:role].present?
     @users = users
   end

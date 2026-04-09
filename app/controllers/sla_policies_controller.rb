@@ -73,12 +73,10 @@ class SlaPoliciesController < ApplicationController
         low: low.size
       }
     } 
-
-    # pp "data", data
-    
-    render json: {summary: {total_tickets: total, total_resolved: total_resolved, percentage_resolved: percentage_resolved, within_time: within, breached_time: breached, percentage: percentage}, tickets_resolved_by_priority: {urgent: urgent.size, high: high.size, medium: medium.size, low: low.size}, data: data}, status: :ok 
-
-    # render json: data, status: :ok
+    render json: {summary: {total_tickets: total, total_resolved: total_resolved, 
+      percentage_resolved: percentage_resolved, within_time: within, breached_time: breached, percentage: percentage}, 
+      tickets_resolved_by_priority: {urgent: urgent.size, high: high.size, medium: medium.size, low: low.size}, 
+      data: data}, status: :ok 
   end
 end
   

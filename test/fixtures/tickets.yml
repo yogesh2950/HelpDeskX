@@ -16,17 +16,17 @@ one:
   status: "in_progress"
   priority: 1
   is_assigned: false
-  is_approval_required: false
+  is_approval_required: true
   user_id: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   created_by: "979f7416-67ad-4aac-9194-9a1cb5fad893"
-  assigned_to: 
+  assigned_to: "5bda275c-2598-45ec-b407-ed55ab770cfe"
   # breach_time_diff:
-  first_response_at: Time.now
+  first_response_at: <%= Time.now %>
   # is_assigned: 
-  # is_within_time: 
+  is_within_time: true
   # rejection_message: 
-  resolved_at: 1.hours.from_now
-  sla_expires_at: 2.hours.from_now
+  resolved_at: <%= 2.days.ago %>
+  sla_expires_at: <%= 1.days.ago %>
   sla_policy_id: "37f7eeff-831b-5c41-984a-254965f58c0f"
   
 two:
@@ -76,6 +76,13 @@ four:
   created_by: "979f7416-67ad-4aac-9194-9a1cb5fad893"
   assigned_to: "5bda275c-2598-45ec-b407-ed55ab770cfe"
   sla_policy_id: "37f7eeff-831b-5c41-984a-254965f58c0f"
+  # breach_time_diff:
+  first_response_at: <%= Time.now %>
+  # is_assigned: 
+  is_within_time: true
+  # rejection_message: 
+  resolved_at: <%= 2.days.ago %>
+  sla_expires_at: <%= 1.days.ago %>
 
 
 five:

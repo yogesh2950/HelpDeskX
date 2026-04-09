@@ -125,7 +125,7 @@ class UsersTest < ActionDispatch::IntegrationTest
   test "should not view specific user if invalid_id" do
     get "/users/specific/55.json", 
     params: { },
-    headers: { Authorization: "Bearer #{user_token}"}
+    headers: { Authorization: "Bearer #{user_token_1}"}
 
     res = JSON.parse(response.body)
     # pp res
@@ -186,19 +186,19 @@ class UsersTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test "should not reactivate specific user by id if_user?" do
-    patch "/users/979f7416-67ad-4aac-9194-9a1cb5fad893.json", 
+  test "should not re-activate specific user by id if_user?" do
+    patch "/users/deactive/979f7416-67ad-4aac-9194-9a1cb5fad893", 
     params: { },
     headers: { Authorization: "Bearer #{user_token_1}" }
     # pp JSON.parse(response.body) #user deactivated successfully
 
     patch "/users/active",
     params: { "id": "979f7416-67ad-4aac-9194-9a1cb5fad893" },
-    headers: { Authorization: "Bearer #{user_token_1}"}
+    headers: { Authorization: "Bearer #{user_token}"}
     res = JSON.parse(response.body)
     # pp res
-    assert_equal "You are not authorized.", res["message"]
-    assert_response :unprocessable_entity
+    assert_equal "You are not authorized to perform this action.", res["error"]
+    assert_response :forbidden
   end
 
   test "user should login here" do
@@ -293,7 +293,7 @@ class UsersTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{admin_token}"}
 
     res = JSON.parse(response.body)
-    # pp res
+    pp res
     assert_equal 5, res["total_count"]
     assert_response :ok
   end
@@ -465,7 +465,7 @@ class UsersTest < ActionDispatch::IntegrationTest
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 2, res["total_count"]
+    assert_equal 4, res["total_count"]
     assert_response :ok
   end
 

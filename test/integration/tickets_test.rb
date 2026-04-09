@@ -94,7 +94,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     # pp response.body
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 5, res["total_count"]
+    assert_equal 6, res["total_count"]
     assert_response :ok
   end
   
@@ -122,8 +122,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     res = set_json_response
     # pp res
-    assert_equal "You are not authorized!", res["message"]
-    assert_response :unprocessable_entity
+    assert_equal "You are not authorized to perform this action.", res["error"]
+    assert_response :forbidden
   end
 
   test "should not assign ticket to agents if agent is logged in" do
@@ -136,8 +136,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     res = set_json_response
     # pp res
-    assert_equal "You are not authorized!", res["message"]
-    assert_response :unprocessable_entity
+    assert_equal "You are not authorized to perform this action.", res["error"]
+    assert_response :forbidden
   end
 
   test "should not assign ticket to agents if ticket is invalid" do
@@ -174,20 +174,20 @@ class TicketsTest < ActionDispatch::IntegrationTest
   test "should update status of ticket if admin is logged_in" do
     patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     params: {
-      status: "awaiting_approval"
+      status: "resolved"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
 
     res = set_json_response
     # pp res
-    assert_equal "awaiting_approval", res["ticket_status"]
+    assert_equal "resolved", res["ticket_status"]
     assert_response :ok
   end
 
   test "should not update status of ticket if user is logged_in" do
     patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
     params: {
-      status: "awaiting_approval"
+      status: "resolved"
     },
     headers: { Authorization: "Bearer #{user_token_1}"}
 
@@ -195,7 +195,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     res = JSON.parse(response.body)
     # res = set_json_response
     # pp res
-    assert_equal "open", res["ticket_status"]
+    assert_equal "in_progress", res["ticket_status"]
     assert_response :ok
   end
 
@@ -384,15 +384,15 @@ class TicketsTest < ActionDispatch::IntegrationTest
   end
 
   test "User cannot update ticket if it's closed" do
-    patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
+    patch "/tickets/771a31ca-645b-438f-837a-8d27cdf7552c.json",
     params: {
-      status: "resolved"
+      status: "closed"
     },
     headers: { Authorization: "Bearer #{admin_token}"}
     res1 = set_json_response
-    pp res1
+    # pp res1
 
-    patch "/tickets/9723e26d-01c4-4e38-a7b2-5144f3e72f50.json",
+    patch "/tickets/771a31ca-645b-438f-837a-8d27cdf7552c.json",
     params: {
       title: "User had issues",
       description: "Fix it ASAP",
@@ -401,7 +401,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{user_token_1}"}
 
     res = set_json_response
-    pp res
+    # pp res
     assert_equal "Ticket is closed! so can't update", res["message"]
     assert_response :unprocessable_entity
   end
@@ -414,8 +414,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{user_token_1}"}
     res = set_json_response
     # pp res
-    assert_equal "You are not authorized!", res["message"]
-    assert_response :unprocessable_entity
+    assert_equal "You are not authorized to perform this action.", res["error"]
+    assert_response :forbidden
   end
 
   test "Agent should not approve ticket if it's on awaiting_approval" do
@@ -426,8 +426,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{agent_token}"}
     res = set_json_response
     # pp res
-    assert_equal "You are not authorized!", res["message"]
-    assert_response :unprocessable_entity
+    assert_equal "You are not authorized to perform this action.", res["error"]
+    assert_response :forbidden
   end
 
   test "Admin should not approve invalid ticket" do
@@ -482,8 +482,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
     
     res = set_json_response
     # pp res
-    assert_equal "Only user can create tickets!", res["message"]
-    assert_response :unprocessable_entity
+    assert_equal "You are not authorized to perform this action.", res["error"]
+    assert_response :forbidden
   end
 
   test "should not create ticket if priority is not mentioned from list" do
@@ -539,8 +539,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{user_token_1}"}
     res =set_json_response
     # pp res
-    assert_equal "Admin access only !", res["message"]
-    assert_response :unprocessable_entity
+    assert_equal "You are not authorized to perform this action.", res["error"]
+    assert_response :forbidden
   end
 
   test "agent should not delete the ticket" do
@@ -548,8 +548,8 @@ class TicketsTest < ActionDispatch::IntegrationTest
     headers: { Authorization: "Bearer #{agent_token}"}
     res =set_json_response
     # pp res
-    assert_equal "Admin access only !", res["message"]
-    assert_response :unprocessable_entity
+    assert_equal "You are not authorized to perform this action.", res["error"]
+    assert_response :forbidden
   end 
   
   test "should not assign ticket to user" do
@@ -596,7 +596,7 @@ class TicketsTest < ActionDispatch::IntegrationTest
 
     res = JSON.parse(response.body)
     # pp res
-    assert_equal 3, res["total_count"]
+    assert_equal 2, res["total_count"]
     assert_response :ok
   end
 

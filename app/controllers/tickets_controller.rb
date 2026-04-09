@@ -33,7 +33,9 @@ class TicketsController < ApplicationController
     end
   end
 
-  def  destroy
+  def destroy
+    authorize @current_user, policy_class: TicketPolicy
+
     result = TicketService.new(current_user, action_name).delete_ticket(params[:id])
     if result[:success]
       render json: {message: result[:message]}, status: :ok
@@ -79,6 +81,7 @@ class TicketsController < ApplicationController
 
   def assign_agent
     # Admin assigns to agents
+    authorize @current_user, policy_class: TicketPolicy
     result = TicketService.new(current_user, action_name).assign_ticket(assign_agent_params)
     if result[:success]
       @ticket = result[:ticket]
@@ -94,6 +97,7 @@ class TicketsController < ApplicationController
 
   def approve_ticket
     # Ticket is approved by admin only
+    authorize @current_user, policy_class: TicketPolicy
     result = TicketService.new(current_user, action_name).approve(approve_params, params[:id])
     if result[:success]
       # pp "hh", result[:ticket]

@@ -4,8 +4,6 @@ class CommentsController < ApplicationController
   def create
     @comment = @ticket.comments.new(comment_params)
     @comment.author_id = current_user.id
-
-    
     if @comment.save
       render json: @comment, status: :created
     else
@@ -19,7 +17,6 @@ class CommentsController < ApplicationController
     else
       @comments = @ticket.comments.all
     end
-    # render json: @comments, status: :ok
   end
 
   def show
