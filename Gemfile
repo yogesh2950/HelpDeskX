@@ -33,7 +33,7 @@ gem "roo", "~> 3.0.0"
 gem 'letter_opener'
 
 # Adapter to do job
-gem "good_job", "~> 4.11"
+gem "good_job", "~> 4.18"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
